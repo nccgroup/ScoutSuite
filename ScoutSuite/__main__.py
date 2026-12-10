@@ -7,6 +7,10 @@ from ScoutSuite import ERRORS_LIST
 
 from concurrent.futures import ThreadPoolExecutor
 
+from ScoutSuite.core.compat import ensure_runtime_compat
+
+ensure_runtime_compat()
+
 from ScoutSuite.core.cli_parser import ScoutSuiteArgumentParser
 from ScoutSuite.core.console import set_logger_configuration, print_info, print_exception
 from ScoutSuite.core.exceptions import RuleExceptions
@@ -17,9 +21,6 @@ from ScoutSuite.output.html import ScoutReport
 from ScoutSuite.output.utils import get_filename
 from ScoutSuite.providers import get_provider
 from ScoutSuite.providers.base.authentication_strategy_factory import get_authentication_strategy
-# Dirty workaround for compatibility with Python >= 3.10
-import collections
-collections.Callable = collections.abc.Callable
 
 
 def run_from_cli():
@@ -144,9 +145,14 @@ def run(provider,
     Run a scout job in an async event loop.
     """
 
-    loop = asyncio.get_event_loop()
+    try:
+        loop = asyncio.get_event_loop()
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
     if loop.is_closed():
         loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
     # Set the throttler within the loop so it's accessible later on
     loop.throttler = Throttler(rate_limit=max_rate if max_rate else 999999, period=1)
     loop.set_default_executor(ThreadPoolExecutor(max_workers=max_workers))
