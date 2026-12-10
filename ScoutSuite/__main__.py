@@ -51,6 +51,8 @@ def run_from_cli():
                    tenant_id=args.get('tenant_id'),
                    subscription_ids=args.get('subscription_ids'), all_subscriptions=args.get('all_subscriptions'),
                    # GCP
+                   user_credentials_file=args.get('user_credentials_file'),
+                   oauth_client_secrets=args.get('oauth_client_secrets'),
                    project_id=args.get('project_id'), folder_id=args.get('folder_id'),
                    organization_id=args.get('organization_id'), all_projects=args.get('all_projects'),
                    # Aliyun
@@ -108,6 +110,8 @@ def run(provider,
         subscription_ids=None, all_subscriptions=None,
         # GCP
         service_account=None,
+        user_credentials_file=None,
+        oauth_client_secrets=None,
         project_id=None, folder_id=None, organization_id=None, all_projects=False,
         # Aliyun
         access_key_id=None, access_key_secret=None,
@@ -170,6 +174,8 @@ async def _run(provider,
                username, password,
                # GCP
                service_account,
+               user_credentials_file,
+               oauth_client_secrets,
                project_id, folder_id, organization_id, all_projects,
                # Aliyun
                access_key_id, access_key_secret,
@@ -221,6 +227,9 @@ async def _run(provider,
                                                  user_account=user_account,
                                                  user_account_browser=user_account_browser,
                                                  service_account=service_account,
+                                                 user_credentials_file=user_credentials_file,
+                                                 oauth_client_secrets=oauth_client_secrets,
+                                                 programmatic_execution=programmatic_execution,
                                                  cli=cli,
                                                  msi=msi,
                                                  service_principal=service_principal,
