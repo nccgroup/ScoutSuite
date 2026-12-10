@@ -1,0 +1,27 @@
+{
+    "description": "Application Gateway SSL Policy Below TLSv1_2",
+    "rationale": "In NIST SP 800-52 Rev. 2, NIST has mandated that servers that support both government-only applications as well as citizen or business-facing applications \"shall be configured to use [or negotiate] TLS 1.2 and should be configured to use [or negotiate] TLS 1.3 as well.\" Further, NIST specifies that \"agencies shall support TLS",
+    "remediation": "Note: The PowerShell method updates the gateway and its SSL profiles in one operation, which avoids a failed update when an SSL profile still carries a legacy policy. Remediate from Azure Portal 1. Navigate to Application gateways. 2. Click the name of an application gateway. 3. Under Settings, click Listeners. 4. Under SSL Policy, next to the Selected SSL Policy name, click change. 5. Select Predefined. 6. Select AppGwSslPolicy20220101S, or another policy with a Min protocol version of TLSv1_2 or higher. 7. Click Save. 8. Under Settings, click SSL settings. 9. Click the name of an SSL profile. 10. Click the SSL Policy tab. 11. If Enable listener-specific SSL Policy is checked, select Predefined. 12. Select AppGwSslPolicy20220101S, or another policy with a Min protocol version of TLSv1_2 or higher. 13. Click Save. 14. Repeat steps 9-13 for each SSL profile. 15. Repeat steps 1-14 for each application gateway requiring remediation. Remediate from Azure CLI For each application gateway requiring remediation, set the gateway SSL policy: az network application-gateway ssl-policy set --resource-group <resource-group> -- gateway-name <application-gateway> --policy-type Predefined --name AppGwSslPolicy20220101S For each SSL profile with a listener-specific SSL policy, set its policy: az network application-gateway ssl-profile update --resource-group <resource-group> --gateway-name <application-gateway> --name <ssl-profile> --policy-type Predefined --policy-name AppGwSslPolicy20220101S  Remediate from PowerShell For each application gateway requiring remediation, update the gateway and SSL profile policies: $gw = Get-AzApplicationGateway -ResourceGroupName \"<resource-group>\" -Name \"<application-gateway>\" Set-AzApplicationGatewaySslPolicy -ApplicationGateway $gw -PolicyType Predefined - PolicyName AppGwSslPolicy20220101S foreach ($p in $gw.SslProfiles | Where-Object { $_.SslPolicy }) { Set-AzApplicationGatewaySslProfilePolicy -SslProfile $p -PolicyType Predefined -PolicyName AppGwSslPolicy20220101S } Set-AzApplicationGateway -ApplicationGateway $gw",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "7.2.2"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Application Gateways",
+    "display_path": "network.subscriptions.id.application_gateways.id",
+    "path": "network.subscriptions.id.application_gateways.id",
+    "conditions": [
+        "and",
+        [
+            "network.subscriptions.id.application_gateways.id.ssl_min_protocol_v1_2_or_higher",
+            "false",
+            ""
+        ]
+    ],
+    "key": "network-appgateway-tls-below-1-2"
+}

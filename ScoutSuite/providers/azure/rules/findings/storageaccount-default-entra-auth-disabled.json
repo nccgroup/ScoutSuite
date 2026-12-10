@@ -1,0 +1,27 @@
+{
+    "description": "Storage Account Default to Microsoft Entra Authorization Disabled",
+    "rationale": "When the setting is not enabled, the portal accesses data with the account access key for any user whose role can list keys, such as Contributor. That access grants full read, write, and delete on all blob, file share, and queue data, bypasses data-access role assignments and conditions, and is logged as Shared Key authorization, not under the user's identity.",
+    "remediation": "Note: The Az.Storage storage account cmdlets do not expose this setting, so no PowerShell method is given. Remediate from Azure Portal 1. Go to Storage accounts. 2. Click the name of a storage account. 3. Under Settings, click Configuration. 4. Set Default to Microsoft Entra authorization in the Azure portal to Enabled. 5. Click Save. 6. Repeat steps 1-5 for each storage account requiring remediation. Remediate from Azure CLI For each storage account requiring remediation, run the following command: az storage account update --resource-group <resource-group> --name <storage- account> --set defaultToOAuthAuthentication=true",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "9.2.2.1"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Storage Accounts",
+    "display_path": "storageaccounts.subscriptions.id.storage_accounts.id",
+    "path": "storageaccounts.subscriptions.id.storage_accounts.id",
+    "conditions": [
+        "and",
+        [
+            "storageaccounts.subscriptions.id.storage_accounts.id.default_to_oauth_authentication",
+            "false",
+            ""
+        ]
+    ],
+    "key": "storageaccount-default-entra-auth-disabled"
+}

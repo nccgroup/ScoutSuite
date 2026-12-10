@@ -1,0 +1,629 @@
+{
+    "about": "This ruleset covers recommendations from the CIS Google Cloud Platform Foundation Benchmark v5.0.0.",
+    "rules": {
+        "bigquery-dataset-member.json": [
+            {
+                "args": [
+                    "allUsers"
+                ],
+                "comment": "Recommendation 7.1 (allUsers)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "allAuthenticatedUsers"
+                ],
+                "comment": "Recommendation 7.1 (allAuthenticatedUsers)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "bigquery-encryption-no-cmk.json": [
+            {
+                "comment": "Recommendation 7.3",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudsql-allows-root-login-from-any-host.json": [
+            {
+                "comment": "Recommendation 6.1.1",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "cloudsql-instance-backups-disabled.json": [
+            {
+                "comment": "Recommendation 6.8 (Part 1/2)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "cloudsql-instance-is-open-to-the-world.json": [
+            {
+                "comment": "Recommendation 6.5 (0.0.0.0/0)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "cloudsql-instance-ssl-not-required.json": [
+            {
+                "comment": "Recommendation 6.4",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "cloudsql-instance-with-no-backups.json": [
+            {
+                "comment": "Recommendation 6.8 (Part 2/2)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "cloudsql-instances-public-ips.json": [
+            {
+                "comment": "Recommendation 6.7",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "cloudsql-mysql-instances-local-infile-on.json": [
+            {
+                "comment": "Recommendation 6.1.3",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudsql-mysql-instances-skip-show-database-on.json": [
+            {
+                "comment": "Recommendation 6.1.2",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudsql-postgresql-instances-log-connections-off.json": [
+            {
+                "comment": "Recommendation 6.2.2",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudsql-postgresql-instances-log-disconnections-off.json": [
+            {
+                "comment": "Recommendation 6.2.3",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudsql-postgresql-instances-log-min-duration-not-set-1.json": [
+            {
+                "comment": "Recommendation 6.2.7",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudsql-postgresql-instances-log-min-error-statement-insufficient.json": [
+            {
+                "comment": "Recommendation 6.2.6 (Part 1/2)",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudsql-postgresql-instances-log-min-error-statement-not-set.json": [
+            {
+                "comment": "Recommendation 6.2.6 (Part 2/2)",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudsql-postgresql-instances-log-min-messages-insufficient.json": [
+            {
+                "comment": "Recommendation 6.2.5",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudsql-postgresql-instances-pgaudit-disabled.json": [
+            {
+                "comment": "Recommendation 6.2.8",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudsql-sqlservers-instances-3625-trace-flag-on.json": [
+            {
+                "comment": "Recommendation 6.3.6",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudsql-sqlservers-instances-contained-database-authentication-on.json": [
+            {
+                "comment": "Recommendation 6.3.7",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudsql-sqlservers-instances-cross-db-ownership-chaining-on.json": [
+            {
+                "comment": "Recommendation 6.3.2",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudsql-sqlservers-instances-external-scripts-enabled.json": [
+            {
+                "comment": "Recommendation 6.3.1",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudsql-sqlservers-instances-remote-access-on.json": [
+            {
+                "comment": "Recommendation 6.3.5",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudsql-sqlservers-instances-user-options-specified.json": [
+            {
+                "comment": "Recommendation 6.3.4",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudstorage-bucket-member.json": [
+            {
+                "args": [
+                    "allUsers"
+                ],
+                "comment": "Recommendation 5.1 (allUsers)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "allAuthenticatedUsers"
+                ],
+                "comment": "Recommendation 5.1 (allAuthenticatedUsers)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "cloudstorage-uniform-bucket-level-access-disabled.json": [
+            {
+                "comment": "Recommendation 5.2",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "computeengine-firewall-rule-opens-known-port-to-all.json": [
+            {
+                "args": [
+                    "SSH",
+                    "tcp",
+                    "22"
+                ],
+                "comment": "Recommendation 3.6 (SSH)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "RDP",
+                    "tcp",
+                    "3389"
+                ],
+                "comment": "Recommendation 3.7 (RDP)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "computeengine-instance-block-project-ssh-keys-disabled.json": [
+            {
+                "comment": "Recommendation 4.3",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "computeengine-instance-connecting-serial-ports-enabled.json": [
+            {
+                "comment": "Recommendation 4.5",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "computeengine-instance-default-service-account.json": [
+            {
+                "comment": "Recommendation 4.1",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "computeengine-instance-disk-not-csek-encrypted.json": [
+            {
+                "comment": "Recommendation 4.7",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "computeengine-instance-full-api-access.json": [
+            {
+                "comment": "Recommendation 4.2",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "computeengine-instance-ip-forwarding-enabled.json": [
+            {
+                "comment": "Recommendation 4.6",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "computeengine-instance-os-login-disabled.json": [
+            {
+                "comment": "Recommendation 4.4",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "computeengine-instance-public-ip-addresses.json": [
+            {
+                "comment": "Recommendation 4.9",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "computeengine-instance-shielded-vm-disabled.json": [
+            {
+                "comment": "Recommendation 4.8",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "computeengine-network-default-in-use.json": [
+            {
+                "comment": "Recommendation 3.1",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "computeengine-network-legacy-in-use.json": [
+            {
+                "comment": "Recommendation 3.2",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "computeengine-ssl-policy-weak.json": [
+            {
+                "comment": "Recommendation 3.11",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "computeengine-vpc-flow-logs-disabled.json": [
+            {
+                "comment": "Recommendation 3.10",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "dns-logging-for-vpc-missing.json": [
+            {
+                "comment": "Recommendation 2.13",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "dns-zones-dnssec-not-enabled.json": [
+            {
+                "comment": "Recommendation 3.3",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "dns-zones-key-signing-key-using-rsasha1.json": [
+            {
+                "comment": "Recommendation 3.4",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "dns-zones-zone-signing-key-using-rsasha1.json": [
+            {
+                "comment": "Recommendation 3.5",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "essentialcontacts-absent.json": [
+            {
+                "comment": "Recommendation 1.17",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "functions-v1-environment-variables-secrets.json": [
+            {
+                "comment": "Recommendation 1.18 (v1)",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "functions-v2-environment-variables-secrets.json": [
+            {
+                "comment": "Recommendation 1.18 (v2)",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "iam-audit-logs-misconfigured.json": [
+            {
+                "comment": "Recommendation 2.1",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "iam-lack-of-service-account-key-rotation.json": [
+            {
+                "comment": "Recommendation 1.8",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "iam-role-account-separation-duties-is-false.json": [
+            {
+                "comment": "Recommendation 1.9",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "iam-role-kms-separation-duties-is-false.json": [
+            {
+                "comment": "Recommendation 1.12",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "iam-sa-has-admin-privileges.json": [
+            {
+                "comment": "Recommendation 1.6",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "iam-service-account-role-assigned-to-user.json": [
+            {
+                "comment": "Recommendation 1.7 (Part 1/2)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "iam-service-account-with-user-managed-keys.json": [
+            {
+                "comment": "Recommendation 1.5",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "iam-user-has-sa-user-role.json": [
+            {
+                "comment": "Recommendation 1.7 (Part 2/2)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "kms-cryptokeys-anonymously-publicly-accessible.json": [
+            {
+                "comment": "Recommendation 1.10",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "kms-encryption-keys-not-rotated.json": [
+            {
+                "comment": "Recommendation 1.11",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "stackdriverlogging-metric-filter-does-not-exist-audit-config-changes.json": [
+            {
+                "comment": "Recommendation 2.6 (Filter)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "stackdriverlogging-metric-filter-does-not-exist-cloud-storage-iam-permission-changes.json": [
+            {
+                "comment": "Recommendation 2.11 (Filter)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "stackdriverlogging-metric-filter-does-not-exist-custom-role-changes.json": [
+            {
+                "comment": "Recommendation 2.7 (Filter)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "stackdriverlogging-metric-filter-does-not-exist-project-ownership-assignment.json": [
+            {
+                "comment": "Recommendation 2.5 (Filter)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "stackdriverlogging-metric-filter-does-not-exist-sql-instance-config-changes.json": [
+            {
+                "comment": "Recommendation 2.12 (Filter)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "stackdriverlogging-metric-filter-does-not-exist-vpc-network-changes.json": [
+            {
+                "comment": "Recommendation 2.10 (Filter)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "stackdriverlogging-metric-filter-does-not-exist-vpc-network-firewall-rule-changes.json": [
+            {
+                "comment": "Recommendation 2.8 (Filter)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "stackdriverlogging-metric-filter-does-not-exist-vpc-network-route-changes.json": [
+            {
+                "comment": "Recommendation 2.9 (Filter)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "stackdriverlogging-no-export-sinks.json": [
+            {
+                "comment": "Recommendation 2.3",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "stackdrivermonitoring-alerts-does-not-exist-audit-config-changes.json": [
+            {
+                "comment": "Recommendation 2.6 (Alert)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "stackdrivermonitoring-alerts-does-not-exist-cloud-storage-iam-permission-changes.json": [
+            {
+                "comment": "Recommendation 2.11 (Alert)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "stackdrivermonitoring-alerts-does-not-exist-custom-role-changes.json": [
+            {
+                "comment": "Recommendation 2.7 (Alert)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "stackdrivermonitoring-alerts-does-not-exist-project-ownership-assignment.json": [
+            {
+                "comment": "Recommendation 2.5 (Alert)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "stackdrivermonitoring-alerts-does-not-exist-sql-instance-config-changes.json": [
+            {
+                "comment": "Recommendation 2.12 (Alert)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "stackdrivermonitoring-alerts-does-not-exist-vpc-network-changes.json": [
+            {
+                "comment": "Recommendation 2.10 (Alert)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "stackdrivermonitoring-alerts-does-not-exist-vpc-network-firewall-rule-changes.json": [
+            {
+                "comment": "Recommendation 2.8 (Alert)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "stackdrivermonitoring-alerts-does-not-exist-vpc-network-route-changes.json": [
+            {
+                "comment": "Recommendation 2.9 (Alert)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ]
+    }
+}

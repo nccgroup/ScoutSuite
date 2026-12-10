@@ -1,0 +1,32 @@
+{
+    "description": "Network Security Group Does Not Override Default VirtualNetwork Allow Rules",
+    "rationale": "The VirtualNetwork service tag spans more than the local subnet: Microsoft includes peered virtual networks, on-premises ranges reached over VPN or ExpressRoute, and gateway-connected networks. The default rules also permit unrestricted outbound access to the internet. Relying on them grants lateral reachability across that trust boundary and an open egress path a compromised workload can use for exfiltration or command-and-control.",
+    "remediation": "Complete the prerequisites in the Description before remediating. Remediate from Azure Portal 1. Go to Network security groups. 2. Click the name of a network security group associated with a workload subnet or network interface. 3. Under Settings, click Inbound security rules, then click Add. 4. Set Source to Any, Source port ranges to *, Destination to Any, Service to Custom, Destination port ranges to *, Protocol to Any, Action to Deny, and Priority to an unused number higher than every existing Allow rule, such as the highest free number at or below 4096. 5. Click Add. 6. Under Settings, click Outbound security rules and repeat steps 3-5 to add an equivalent outbound deny-all rule, unless the subnet is one where Microsoft prohibits or advises against outbound restriction (Application Gateway v2 without Network Isolation, or Microsoft Entra Domain Services). 7. Repeat for each network security group requiring remediation. Remediate from Azure CLI Add the inbound deny-all rule on each in-scope group, and the outbound deny-all rule except where Microsoft prohibits or advises against outbound restriction; use an unused priority higher than the group's allow rules (the highest free number at or below 4096): az network nsg rule create --resource-group <resource-group> --nsg-name <network- security-group> --name DenyAllInbound --priority <priority> --direction Inbound -- access Deny --protocol '*' --source-address-prefixes '*' --source-port-ranges '*' - -destination-address-prefixes '*' --destination-port-ranges '*' az network nsg rule create --resource-group <resource-group> --nsg-name <network- security-group> --name DenyAllOutbound --priority <priority> --direction Outbound - -access Deny --protocol '*' --source-address-prefixes '*' --source-port-ranges '*' --destination-address-prefixes '*' --destination-port-ranges '*'  Remediate from PowerShell Add the deny-all rules with an unused priority higher than the group's allow rules, then save the network security group (omit the outbound rule where Microsoft prohibits or advises against outbound restriction): $nsg = Get-AzNetworkSecurityGroup -Name <network-security-group> -ResourceGroupName <resource-group> Add-AzNetworkSecurityRuleConfig -NetworkSecurityGroup $nsg -Name 'DenyAllInbound' - Access Deny -Protocol '*' -Direction Inbound -Priority <priority> - SourceAddressPrefix '*' -SourcePortRange '*' -DestinationAddressPrefix '*' - DestinationPortRange '*' Add-AzNetworkSecurityRuleConfig -NetworkSecurityGroup $nsg -Name 'DenyAllOutbound' -Access Deny -Protocol '*' -Direction Outbound -Priority <priority> - SourceAddressPrefix '*' -SourcePortRange '*' -DestinationAddressPrefix '*' - DestinationPortRange '*' Set-AzNetworkSecurityGroup -NetworkSecurityGroup $nsg",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "7.8"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "NSGs",
+    "display_path": "network.subscriptions.id.security_groups.id",
+    "path": "network.subscriptions.id.security_groups.id",
+    "conditions": [
+        "and",
+        [
+            "network.subscriptions.id.security_groups.id.has_workload_association",
+            "true",
+            ""
+        ],
+        [
+            "network.subscriptions.id.security_groups.id.overrides_default_virtual_network_allow",
+            "false",
+            ""
+        ]
+    ],
+    "key": "network-security-group-no-default-vnet-deny-override"
+}

@@ -1,0 +1,27 @@
+{
+    "description": "Security Contact Attack Path Notifications Disabled",
+    "rationale": "Enabling attack path emails ensures that attack path emails are sent by Microsoft. This ensures that the right people are aware of any potential security issues and can mitigate the risk.",
+    "remediation": "Remediate from Azure Portal 1. From Azure Home select the Portal Menu. 2. Select Microsoft Defender for Cloud. 3. Under Management, select Environment settings. 4. Click on the appropriate Subscription. 5. Click on Email notifications. 6. Under Notification types, check the box next to Notify about attack paths with the following risk level (or higher), and select an appropriate risk level from the drop-down menu. 7. Repeat steps 1-6 for each Subscription.",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.1.17"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Security Contacts",
+    "display_path": "securitycenter.subscriptions.id.security_contacts.id",
+    "path": "securitycenter.subscriptions.id.security_contacts.id",
+    "conditions": [
+        "and",
+        [
+            "securitycenter.subscriptions.id.security_contacts.id.attack_path_notifications",
+            "false",
+            ""
+        ]
+    ],
+    "key": "securitycenter-security-contacts-no-attack-path-notifications"
+}

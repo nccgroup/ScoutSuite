@@ -1,0 +1,27 @@
+{
+    "description": "VM Operating System Patch Assessment Mode Not Set to AutomaticByPlatform",
+    "rationale": "A machine that is never assessed has no record of the security updates it lacks. It stays exploitable through every published vulnerability it is missing a patch for, with no recommendation or alert to prompt anyone to fix it.",
+    "remediation": "Remediate from Azure Portal 1. Go to Microsoft Defender for Cloud. 2. Select Recommendations. 3. Select Machines should be configured to periodically check for missing system updates. 4. Select the unhealthy machines, then click Fix. 5. Select System updates should be installed on your machines (powered by Azure Update Manager). 6. Select the unhealthy machines, then click Fix to install the missing updates. Remediate from Azure CLI For each Windows virtual machine requiring remediation, run the following command: az vm update --resource-group <resource-group> --name <vm-name> --set osProfile.windowsConfiguration.patchSettings.assessmentMode=AutomaticByPlatform For each Linux virtual machine requiring remediation, run the following command: az vm update --resource-group <resource-group> --name <vm-name> --set osProfile.linuxConfiguration.patchSettings.assessmentMode=AutomaticByPlatform",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.1.11"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Instances",
+    "display_path": "virtualmachines.subscriptions.id.instances.id",
+    "path": "virtualmachines.subscriptions.id.instances.id",
+    "conditions": [
+        "and",
+        [
+            "virtualmachines.subscriptions.id.instances.id.os_patch_assessment_mode",
+            "notEqual",
+            "AutomaticByPlatform"
+        ]
+    ],
+    "key": "virtual-machines-os-patch-assessment-not-automatic"
+}

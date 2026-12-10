@@ -1,0 +1,27 @@
+{
+    "description": "Virtual Network Flow Log Disabled or Retention Less Than 90 Days",
+    "rationale": "Virtual network flow logs provide critical visibility into traffic patterns. Logs can be used to check for anomalies and give insight into suspected breaches.",
+    "remediation": "Remediate from Azure Portal 1. Go to Network Watcher. 2. Under Logs, select Flow logs. 3. Click Add filter. 4. From the Filter drop-down menu, select Flow log type. 5. From the Value drop-down menu, check Virtual network only. 6. Click Apply. 7. Click the name of a virtual network flow log. 8. Under Storage Account, set Retention days to 0, 90, or a number greater than 90. If Retention days is set to 0, the logs are retained indefinitely with no retention policy. 9. Repeat steps 7 and 8 for each virtual network flow log requiring remediation. Remediate from Azure CLI Run the following command update the retention policy for a flow log in a network watcher, setting retention to 0, 90, or a number greater than 90: az network watcher flow-log update --location <location> --name <flow-log> -- retention <number-of-days> Repeat for each virtual network flow log requiring remediation.",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "7.6"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Flow Logs",
+    "display_path": "network.subscriptions.id.flow_logs.id",
+    "path": "network.subscriptions.id.flow_logs.id",
+    "conditions": [
+        "and",
+        [
+            "network.subscriptions.id.flow_logs.id.vnet_flow_log_non_compliant",
+            "true",
+            ""
+        ]
+    ],
+    "key": "network-vnet-flow-log-retention-insufficient"
+}

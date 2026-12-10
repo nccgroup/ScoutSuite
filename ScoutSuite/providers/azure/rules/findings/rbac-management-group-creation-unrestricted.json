@@ -1,0 +1,32 @@
+{
+    "description": "Creating Management Groups Does Not Require Root Write Permission",
+    "rationale": "With the setting off, any user or service principal in the tenant can create a management group under the root or default management group and receives the Owner role on it. A compromised low-privilege account thereby gains a persistent privileged scope in the hierarchy, holding Owner over any subscription later placed in that management group.",
+    "remediation": "Note: These steps require the Hierarchy Settings Administrator or Owner role on the root management group. Remediate from Azure Portal 1. Navigate to Management groups. 2. Click the root management group (displayed by default as Tenant Root Group). 3. Click Settings. 4. Enable Require write permissions for creating new management groups. Remediate from Azure CLI Require authorization with update, or with create if the audit returned no hierarchy settings: az account management-group hierarchy-settings update --name <tenant-id> --require- authorization-for-group-creation true az account management-group hierarchy-settings create --name <tenant-id> --require- authorization-for-group-creation true Remediate from PowerShell Require authorization with Update-AzManagementGroupHierarchySetting, or with New-AzManagementGroupHierarchySetting if the audit returned no hierarchy settings: Update-AzManagementGroupHierarchySetting -GroupName <tenant-id> -Authorization $true New-AzManagementGroupHierarchySetting -GroupName <tenant-id> -Authorization $true",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "5.9"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Custom Roles Report",
+    "display_path": "rbac.subscriptions.id.custom_roles_report.id",
+    "path": "rbac.subscriptions.id.custom_roles_report.id",
+    "conditions": [
+        "and",
+        [
+            "rbac.subscriptions.id.custom_roles_report.id.management_group_settings_status",
+            "equal",
+            "ok"
+        ],
+        [
+            "rbac.subscriptions.id.custom_roles_report.id.mg_creation_requires_write_perm",
+            "false",
+            ""
+        ]
+    ],
+    "key": "rbac-management-group-creation-unrestricted"
+}

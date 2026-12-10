@@ -12,6 +12,17 @@ class RBAC(Subscriptions):
         (CustomRolesReport, 'custom_roles_report'),
     ]
 
+    async def finalize(self):
+        for sub_id, sub_data in self.get('subscriptions', {}).items():
+            assignments = (sub_data.get('role_assignments') or {}).values()
+            owner_count = sum(1 for a in assignments if a.get('is_subscription_owner'))
+            unrestricted = any(a.get('unrestricted_rbac_delegation') for a in assignments)
+            report = (sub_data.get('custom_roles_report') or {}).get(sub_id)
+            if report is not None:
+                report['subscription_owners_count'] = owner_count
+                report['subscription_owners_compliant'] = 2 <= owner_count <= 3
+                report['unrestricted_rbac_delegation_exists'] = unrestricted
+
     def get_user_id_list(self):
         """
         Generates and returns a unique list of user IDs which have a role assigned.

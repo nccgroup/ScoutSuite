@@ -1,6 +1,13 @@
 {
     "description": "_ARG_2_",
     "rationale": "An S3 bucket has been found that was accessible for _ARG_0_. If sensitive information is stored in this bucket, it could be at risk of being accessed by potential attackers.",
+    "compliance": [
+        {
+            "name": "CIS Amazon Web Services Foundations",
+            "reference": "3.1.4",
+            "version": "7.1.0"
+        }
+    ],
     "dashboard_name": "Bucket ACLs",
     "display_path": "s3.buckets.id",
     "path": "s3.buckets.id.grantees.id",

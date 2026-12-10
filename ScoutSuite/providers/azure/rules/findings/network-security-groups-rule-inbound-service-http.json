@@ -1,0 +1,40 @@
+{
+    "description": "Security Group Rules Allowing Inbound HTTP(S) Access",
+    "rationale": "The potential security problem with using HTTP(S) over the Internet is that attackers can use various brute force techniques to gain access to Azure resources. Once the attackers gain access, they can use the resource as a launch point for compromising other resources within the Azure tenant.",
+    "remediation": "Remediate from Azure Portal 1. Go to Network security groups. 2. Click the name of a network security group. 3. Under Settings, click Inbound security rules. 4. Check the box next to any inbound security rule matching: \u2022 Port: 80, 443, or range including 80 or 443 \u2022 Protocol: TCP or Any \u2022 Source: 0.0.0.0/0, Internet, or Any \u2022 Action: Allow 5. Click Delete. 6. Click Yes. 7. Repeat steps 1-6 for each network security group requiring remediation. Remediate from Azure CLI For each network security group rule requiring remediation, run the following command to delete the rule: az network nsg rule delete --resource-group <resource-group> --nsg-name <network- security-group> --name <rule>",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "7.1.3"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "NSGs",
+    "display_path": "network.subscriptions.id.security_groups.id",
+    "path": "network.subscriptions.id.security_groups.id.security_rules.id",
+    "conditions": [
+        "and",
+        [
+            "network.subscriptions.id.security_groups.id.security_rules.id.destination_ports",
+            "portsInPortList",
+            [
+                "80",
+                "443"
+            ]
+        ],
+        [
+            "_INCLUDE_(conditions/exposed-to-the-internet.json)",
+            "",
+            ""
+        ],
+        [
+            "_INCLUDE_(conditions/allow-tcp.json)",
+            "",
+            ""
+        ]
+    ],
+    "key": "network-security-groups-rule-inbound-service-http"
+}

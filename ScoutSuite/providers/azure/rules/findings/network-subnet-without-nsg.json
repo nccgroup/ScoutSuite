@@ -1,0 +1,27 @@
+{
+    "description": "Virtual Network Subnet Not Associated with a Network Security Group",
+    "rationale": "Unprotected subnets can expose resources to unauthorized access.",
+    "remediation": "If using Azure Bastion, complete the prerequisites in the Description before associating a network security group with AzureBastionSubnet. Remediate from Azure Portal 1. Go to Virtual networks. 2. Click the name of a virtual network. 3. Under Settings, click Subnets. 4. Click the name of a subnet requiring remediation. 5. Under Security, next to Network security group, click None to display the drop-down menu. 6. Select a network security group. 7. Click Save. 8. Repeat steps 1-7 for each virtual network and subnet requiring remediation. Remediate from Azure CLI For each subnet requiring remediation, run the following command to associate it with a network security group: az network vnet subnet update --resource-group <resource-group> --vnet-name <virtual-network> --name <subnet> --network-security-group <network-security-group>",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "7.4"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Virtual Networks",
+    "display_path": "network.subscriptions.id.virtual_networks.id",
+    "path": "network.subscriptions.id.virtual_networks.id.subnets.id",
+    "conditions": [
+        "and",
+        [
+            "network.subscriptions.id.virtual_networks.id.subnets.id.nsg_required_missing",
+            "true",
+            ""
+        ]
+    ],
+    "key": "network-subnet-without-nsg"
+}

@@ -64,6 +64,24 @@ class VirtualNetworks(AzureResources):
                 subnet_dict['network_security_group'] = get_non_provider_id(raw_subnet.network_security_group.id)
             else:
                 subnet_dict['network_security_group'] = None
+
+            excluded_nsg_subnets = {
+                'gatewaysubnet',
+                'azurefirewallsubnet',
+                'azurefirewallmanagementsubnet',
+                'routeserversubnet',
+            }
+            sub_name_lower = (raw_subnet.name or '').lower()
+            is_excluded_nsg = sub_name_lower in excluded_nsg_subnets
+            is_excluded_outbound = is_excluded_nsg or sub_name_lower == 'azurebastionsubnet' or bool(raw_subnet.delegations)
+            default_outbound = getattr(raw_subnet, 'default_outbound_access', None)
+            subnet_dict['default_outbound_access'] = default_outbound
+            # CIS 7.4: Every non-excluded subnet must have an NSG
+            subnet_dict['nsg_required_missing'] = (not is_excluded_nsg) and (subnet_dict['network_security_group'] is None)
+            # CIS 7.11: defaultOutboundAccess must be explicitly False for non-delegated/non-excluded subnets
+            subnet_dict['default_outbound_access_non_compliant'] = (
+                (not is_excluded_outbound) and (default_outbound is not False)
+            )
             virtual_network_dict['subnets_count'] += 1
             virtual_network_dict['subnets'][subnet_dict['id']] = subnet_dict
 

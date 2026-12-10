@@ -7,6 +7,16 @@
             "name": "CIS Microsoft Azure Foundations",
             "version": "1.2.0",
             "reference": "_ARG_1_"
+        },
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "reference": "6.1.2.3",
+            "version": "7.0.0"
+        },
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "reference": "6.1.2.4",
+            "version": "7.0.0"
         }
     ],
     "references": [

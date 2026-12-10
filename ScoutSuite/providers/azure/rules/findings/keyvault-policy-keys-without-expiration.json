@@ -1,0 +1,32 @@
+{
+    "description": "Key Vault (Access Policy) Keys Missing Expiration Date",
+    "rationale": "Azure Key Vault enables users to store and use cryptographic keys within the Microsoft Azure environment. The exp (expiration date) attribute identifies the expiration date on or after which the key MUST NOT be used for a cryptographic operation. By default, keys never expire. It is thus recommended that keys be rotated in the key vault and set an explicit expiration date for all keys. This ensures that the keys cannot be used beyond their assigned lifetimes.",
+    "remediation": "Requisite Access Policy Permissions for Keys - read section overview! Remediation Permissions = Keys: List, Get, Update Remediate from Azure Portal 1. Go to Key vaults. 2. For each Key vault, under Objects, select Keys. 3. In the main pane, ensure that the status of the key(s) is Enabled. 4. Click on the secret(s) without Expiration date. 5. Click on the current version key 6. Click the checkbox Set expiration date and set an appropriate Expiration date on the key. 7. Click Apply. Remediate from Azure CLI Update the Expiration date for the key using the below command: az keyvault key set-attributes --name <keyName> --vault-name <vaultName> --expires Y-m-d'T'H:M:S'Z' Remediate from PowerShell Set-AzKeyVaultKeyAttribute -VaultName <Vault Name> -Name <Key Name> -Expires <DateTime>",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.3.3"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Vaults",
+    "display_path": "keyvault.subscriptions.id.vaults.id",
+    "path": "keyvault.subscriptions.id.vaults.id",
+    "conditions": [
+        "and",
+        [
+            "keyvault.subscriptions.id.vaults.id.dataplane_status",
+            "equal",
+            "ok"
+        ],
+        [
+            "keyvault.subscriptions.id.vaults.id.keys_without_expiration_policy",
+            "true",
+            ""
+        ]
+    ],
+    "key": "keyvault-policy-keys-without-expiration"
+}

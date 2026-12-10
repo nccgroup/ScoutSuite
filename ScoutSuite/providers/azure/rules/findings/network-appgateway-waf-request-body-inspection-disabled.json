@@ -1,0 +1,27 @@
+{
+    "description": "Application Gateway WAF Request Body Inspection Disabled",
+    "rationale": "Enabling request body inspection strengthens security by allowing the Web Application Firewall to detect common attacks, such as SQL injection and cross-site scripting.",
+    "remediation": "Remediate from Azure Portal 1. Go to Application gateways. 2. Click the name of an application gateway. 3. Under Settings, click Web application firewall. 4. Under Associated web application firewall policy, click the policy name. 5. Under Settings, click Policy settings. 6. Check the box next to Enforce request body inspection. 7. Click Save. 8. Repeat steps 1-7 for each application gateway and firewall policy requiring remediation. Remediate from Azure CLI For each firewall policy requiring remediation, run the following command to enable request body inspection: az network application-gateway waf-policy update --ids <firewall-policy> --policy- settings request-body-check=true",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "7.2.5"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Application Gateways",
+    "display_path": "network.subscriptions.id.application_gateways.id",
+    "path": "network.subscriptions.id.application_gateways.id",
+    "conditions": [
+        "and",
+        [
+            "network.subscriptions.id.application_gateways.id.waf_request_body_inspection_enabled",
+            "false",
+            ""
+        ]
+    ],
+    "key": "network-appgateway-waf-request-body-inspection-disabled"
+}

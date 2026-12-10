@@ -1,0 +1,27 @@
+{
+    "description": "Key Vault Managed HSM Public Network Access Enabled",
+    "rationale": "With public network access enabled, the HSM's data-plane endpoint is reachable from the internet, limited at most by an IP address allowlist and guarded otherwise only by Microsoft Entra authentication and local role assignments. A stolen token or an over- broad role assignment can then be used from anywhere to run cryptographic operations with the HSM's keys.",
+    "remediation": "Complete the prerequisites in the Description before remediating. Remediate from Azure Portal 1. Go to Managed HSM Pools. 2. Click the name of a Managed HSM. 3. Under Settings, click Networking. 4. Click the Public access tab. 5. Under Public network access, click Manage. 6. Next to Public network access, select Disable. 7. Click Save. 8. Repeat steps 1-7 for each Managed HSM requiring remediation. Remediate from Azure CLI For each Managed HSM requiring remediation, run the following command to disable public network access: az keyvault update-hsm --resource-group <resource-group> --hsm-name <hsm-name> -- public-network-access Disabled Remediate from PowerShell For each Managed HSM requiring remediation, run the following command to disable public network access: Update-AzKeyVaultManagedHsm -ResourceGroupName <resource-group> -Name <hsm-name> - PublicNetworkAccess Disabled",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.3.1.5"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Managed HSMs",
+    "display_path": "keyvault.subscriptions.id.managed_hsms.id",
+    "path": "keyvault.subscriptions.id.managed_hsms.id",
+    "conditions": [
+        "and",
+        [
+            "keyvault.subscriptions.id.managed_hsms.id.public_network_access_disabled",
+            "false",
+            ""
+        ]
+    ],
+    "key": "keyvault-managed-hsm-public-network-access-enabled"
+}

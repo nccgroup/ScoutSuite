@@ -1,0 +1,27 @@
+{
+    "description": "Public IP Address Lacks Azure DDoS Protection",
+    "rationale": "Without IP Protection or Network Protection, a public IP address relies only on Azure DDoS infrastructure protection, whose mitigation thresholds are set for the platform rather than the application. Attack traffic below those thresholds can still exhaust the bandwidth, connections, or compute behind the address, and no attack telemetry, alerting, or mitigation report is produced.",
+    "remediation": "Note: IP Protection requires a Standard SKU public IP address. A Basic SKU address, or an address from a public IP prefix linked to a public load balancer frontend, can be protected only through DDoS Network Protection on its virtual network. Remediate from Azure Portal 1. Go to Public IP addresses. 2. Click the name of a public IP address. 3. In the Overview pane, select the Properties tab, then click DDoS protection. 4. Under Protection type, select IP. 5. Click Save. 6. Repeat steps 1-5 for each public IP address requiring remediation. Remediate from Azure CLI For each public IP address requiring remediation, run the following command to enable DDoS IP Protection: az network public-ip update --resource-group <resource-group> --name <public-ip- address> --ddos-protection-mode Enabled Remediate from PowerShell For each public IP address requiring remediation, run the following commands to enable DDoS IP Protection: $publicIp = Get-AzPublicIpAddress -ResourceGroupName <resource-group> -Name <public-ip-address> $publicIp.DdosSettings.ProtectionMode = 'Enabled' Set-AzPublicIpAddress -PublicIpAddress $publicIp",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.5"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Public IP Addresses",
+    "display_path": "network.subscriptions.id.public_ip_addresses.id",
+    "path": "network.subscriptions.id.public_ip_addresses.id",
+    "conditions": [
+        "and",
+        [
+            "network.subscriptions.id.public_ip_addresses.id.ddos_protection_non_compliant",
+            "true",
+            ""
+        ]
+    ],
+    "key": "network-public-ip-ddos-protection-disabled"
+}

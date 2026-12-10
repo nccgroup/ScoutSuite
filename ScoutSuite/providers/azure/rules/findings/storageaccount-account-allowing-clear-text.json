@@ -12,6 +12,11 @@
             "name": "CIS Microsoft Azure Foundations",
             "version": "1.2.0",
             "reference": "3.1"
+        },
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "reference": "9.2.3",
+            "version": "7.0.0"
         }
     ],
     "references": [

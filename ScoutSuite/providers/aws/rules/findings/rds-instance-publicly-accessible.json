@@ -1,6 +1,13 @@
 {
     "description": "RDS Instance Publicly Accessible",
     "rationale": "Instances should not be publicly accessible as this risks exposing sensitive data.",
+    "compliance": [
+        {
+            "name": "CIS Amazon Web Services Foundations",
+            "reference": "3.2.3",
+            "version": "7.1.0"
+        }
+    ],
     "references": [
         "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html#USER_VPC.Hiding"
     ],

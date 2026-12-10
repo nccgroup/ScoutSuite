@@ -1,6 +1,13 @@
 {
     "description": "Bucket without MFA Delete",
     "rationale": "Enable MFA delete to help protect objects from accidental or unauthorized deletion. It should be noted that MFA Delete can only be configured on buckets that have versioning enabled.",
+    "compliance": [
+        {
+            "name": "CIS Amazon Web Services Foundations",
+            "reference": "3.1.2",
+            "version": "7.1.0"
+        }
+    ],
     "references": [
         "https://docs.aws.amazon.com/AmazonS3/latest/dev/security-best-practices.html"
     ],

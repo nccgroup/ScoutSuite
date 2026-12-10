@@ -1,0 +1,32 @@
+{
+    "description": "Application Insights Not Configured",
+    "rationale": "Configuring Application Insights provides additional data not found elsewhere within Azure as part of a much larger logging and monitoring program within an organization's Information Security practice. The types and contents of these logs will act as both a potential cost saving measure (application performance) and a means to potentially confirm the source of a potential incident (trace logging). Metrics and Telemetry data provide organizations with a proactive approach to cost savings by monitoring an application's performance, while the trace logging data provides necessary details in a reactive incident response scenario by helping organizations identify the potential source of an incident within their application.",
+    "remediation": "Remediate from Azure Portal 1. Navigate to Application Insights. 2. Under the Basics tab within the PROJECT DETAILS section, select the Subscription. 3. Select the Resource group. 4. Within the INSTANCE DETAILS, enter a Name. 5. Select a Region. 6. Next to Resource Mode, select Workspace-based. 7. Within the WORKSPACE DETAILS, select the Subscription for the log analytics workspace. 8. Select the appropriate Log Analytics Workspace. 9. Click Next:Tags >. 10. Enter the appropriate Tags as Name, Value pairs. 11. Click Next:Review+Create. 12. Click Create. Remediate from Azure CLI az monitor app-insights component create --app <app name> --resource-group <resource group name> --location <location> --kind \"web\" --retention-time <INT days to retain logs> --workspace <log analytics workspace ID> --subscription <subscription ID> Remediate from PowerShell New-AzApplicationInsights -Kind \"web\" -ResourceGroupName <resource group name> - Name <app insights name> -location <location> -RetentionInDays <INT days to retain logs> -SubscriptionID <subscription ID> -WorkspaceResourceId <log analytics workspace ID>",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "6.1.3.1"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Diagnostic Settings",
+    "display_path": "loggingmonitoring.subscriptions.id.diagnostic_settings.id",
+    "path": "loggingmonitoring.subscriptions.id.diagnostic_settings.id",
+    "conditions": [
+        "and",
+        [
+            "loggingmonitoring.subscriptions.id.diagnostic_settings.id.app_insights_status",
+            "equal",
+            "ok"
+        ],
+        [
+            "loggingmonitoring.subscriptions.id.diagnostic_settings.id.app_insights_configured",
+            "false",
+            ""
+        ]
+    ],
+    "key": "logging-monitoring-app-insights-not-configured"
+}

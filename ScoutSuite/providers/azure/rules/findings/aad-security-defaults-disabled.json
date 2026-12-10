@@ -1,0 +1,32 @@
+{
+    "description": "Security Defaults Disabled in Microsoft Entra ID",
+    "rationale": "Security defaults provide secure default settings that we manage on behalf of organizations to keep customers safe until they are ready to manage their own identity security settings. For example, doing the following: \u2022 Requiring all users and admins to register for MFA. \u2022 Challenging users with MFA - when necessary, based on factors such as location, device, role, and task. \u2022 Disabling authentication from legacy authentication clients, which can\u2019t do MFA.",
+    "remediation": "Note: These steps require at least the Conditional Access Administrator role. Remediate from Azure Portal To enable security defaults in your directory: 1. From Azure Home select the Portal Menu. 2. Browse to Microsoft Entra ID > Properties. 3. Select Manage security defaults. 4. Under Security defaults, select Enabled. 5. Select Save. Remediate from Azure CLI az rest --method patch --url 'https://graph.microsoft.com/v1.0/policies/identitySecurityDefaultsEnforcementPolic y' --body '{\"isEnabled\":true}' az rest --method get --url 'https://graph.microsoft.com/v1.0/policies/identitySecurityDefaultsEnforcementPolic y' --query \"isEnabled\" Remediate from PowerShell Connect-MgGraph -Scopes \"Policy.Read.All\", \"Policy.ReadWrite.SecurityDefaults\" Update-MgPolicyIdentitySecurityDefaultEnforcementPolicy -IsEnabled:$true (Get-MgPolicyIdentitySecurityDefaultEnforcementPolicy).IsEnabled",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "5.1.1"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Policies",
+    "display_path": "aad.policies.id",
+    "path": "aad.policies.id",
+    "conditions": [
+        "and",
+        [
+            "aad.policies.id.security_defaults_status",
+            "equal",
+            "ok"
+        ],
+        [
+            "aad.policies.id.security_defaults_enabled",
+            "false",
+            ""
+        ]
+    ],
+    "key": "aad-security-defaults-disabled"
+}

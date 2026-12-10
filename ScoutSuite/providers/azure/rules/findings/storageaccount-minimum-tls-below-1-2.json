@@ -1,0 +1,27 @@
+{
+    "description": "Storage Account Minimum TLS Version Not Set to TLS1_2",
+    "rationale": "TLS 1.0 and 1.1 have known weaknesses and lack modern cipher suites. An account without an explicit Version 1.2 minimum relies on platform behavior, not its own configuration, so a future platform or configuration change could again permit those protocols. An explicit floor guards against that change and is the only state audits and Azure Policy can verify at scale. POST-QUANTUM CRYPTOGRAPHY: TLS v1.3 introduces cryptographic suites which make Post-Quantum Cryptography (PQC) algorithms accessible. Where possible, TLS v1.3 should be implemented as the sole protocol in use for the security of data in transit, but only if TLS 1.2 interoperability is not required.",
+    "remediation": "Remediate from Azure Portal 1. Go to Storage accounts. 2. Click on a storage account. 3. Under Settings, click Configuration. 4. Set Minimum TLS version to Version 1.2. 5. Click Save. 6. Repeat steps 1-5 for each storage account requiring remediation. Remediate from Azure CLI For each storage account requiring remediation, run the following command: az storage account update --resource-group <resource-group> --name <storage- account> --min-tls-version TLS1_2 Remediate from PowerShell For each storage account requiring remediation, run the following command: Set-AzStorageAccount -ResourceGroupName <resource-group> -Name <storage-account> - MinimumTlsVersion TLS1_2",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "9.2.4"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Storage Accounts",
+    "display_path": "storageaccounts.subscriptions.id.storage_accounts.id",
+    "path": "storageaccounts.subscriptions.id.storage_accounts.id",
+    "conditions": [
+        "and",
+        [
+            "storageaccounts.subscriptions.id.storage_accounts.id.minimum_tls_version",
+            "notEqual",
+            "TLS1_2"
+        ]
+    ],
+    "key": "storageaccount-minimum-tls-below-1-2"
+}

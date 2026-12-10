@@ -1,0 +1,563 @@
+{
+    "about": "This ruleset covers recommendations from the CIS Amazon Web Services Foundations Benchmark v7.1.0.",
+    "rules": {
+        "cloudtrail-no-data-logging.json": [
+            {
+                "comment": "Recommendation 4.9",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "cloudtrail-no-encryption-with-kms.json": [
+            {
+                "comment": "Recommendation 4.5",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "cloudtrail-no-log-file-validation.json": [
+            {
+                "comment": "Recommendation 4.2",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "cloudtrail-no-logging.json": [
+            {
+                "comment": "Recommendation 4.1 (Part 1/2)",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "cloudtrail-not-configured.json": [
+            {
+                "comment": "Recommendation 4.1 (Part 2/2)",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "cloudtrail-partial-data-logging.json": [
+            {
+                "comment": "Recommendation 4.8",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "config-recorder-not-configured.json": [
+            {
+                "comment": "Recommendation 4.3",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "ec2-default-security-group-in-use.json": [
+            {
+                "comment": "Recommendation 6.5 (Part 2/2)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "ec2-default-security-group-with-rules.json": [
+            {
+                "comment": "Recommendation 6.5 (Part 1/2)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "ec2-ebs-default-encryption-disabled.json": [
+            {
+                "comment": "Recommendation 6.1.1",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "ec2-ebs-volume-not-encrypted.json": [
+            {
+                "comment": "Recommendation 6.1.1 (Volume level)",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "ec2-security-group-opens-known-port-to-all.json": [
+            {
+                "args": [
+                    "SSH",
+                    "TCP",
+                    "22"
+                ],
+                "comment": "Recommendation 6.3 (SSH)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "RDP",
+                    "TCP",
+                    "3389"
+                ],
+                "comment": "Recommendation 6.3 (RDP)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "iam-ec2-role-without-instances.json": [
+            {
+                "comment": "Recommendation 2.16",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "iam-managed-policy-allows-full-privileges.json": [
+            {
+                "comment": "Recommendation 2.14",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "iam-no-support-role.json": [
+            {
+                "comment": "Recommendation 2.15",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "iam-password-policy-minimum-length.json": [
+            {
+                "args": [
+                    "14"
+                ],
+                "comment": "Recommendation 2.8",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "iam-password-policy-reuse-enabled.json": [
+            {
+                "comment": "Recommendation 2.9",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "iam-root-account-no-hardware-mfa.json": [
+            {
+                "comment": "Recommendation 2.6",
+                "enabled": true,
+                "level": "warning",
+                "scored": false
+            }
+        ],
+        "iam-root-account-no-mfa.json": [
+            {
+                "comment": "Recommendation 2.5",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "iam-root-account-used-recently.json": [
+            {
+                "comment": "Recommendation 2.7",
+                "enabled": true,
+                "level": "warning",
+                "scored": false
+            }
+        ],
+        "iam-root-account-with-active-keys.json": [
+            {
+                "comment": "Recommendation 2.4",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "iam-unused-credentials-not-disabled.json": [
+            {
+                "args": [
+                    "45"
+                ],
+                "comment": "Recommendation 2.11",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "iam-user-no-key-rotation.json": [
+            {
+                "args": [
+                    "Active",
+                    "90"
+                ],
+                "comment": "Recommendation 2.12",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "iam-user-with-policies.json": [
+            {
+                "args": [
+                    "inline",
+                    "inline_policies"
+                ],
+                "comment": "Recommendation 2.13 (Part 1/2)",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "managed",
+                    "policies"
+                ],
+                "comment": "Recommendation 2.13 (Part 2/2)",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "iam-user-without-mfa.json": [
+            {
+                "comment": "Recommendation 2.10",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "kms-cmk-rotation-disabled.json": [
+            {
+                "comment": "Recommendation 4.6",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "logs-no-alarm-aws-configuration-changes.json": [
+            {
+                "comment": "Recommendation 5.9",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "logs-no-alarm-cloudtrail-configuration-changes.json": [
+            {
+                "comment": "Recommendation 5.5",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "logs-no-alarm-cmk-deletion.json": [
+            {
+                "comment": "Recommendation 5.7",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "logs-no-alarm-console-authentication-failures.json": [
+            {
+                "comment": "Recommendation 5.6",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "logs-no-alarm-iam-policy-changes.json": [
+            {
+                "comment": "Recommendation 5.4",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "logs-no-alarm-nacl-changes.json": [
+            {
+                "comment": "Recommendation 5.11",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "logs-no-alarm-network-gateways-changes.json": [
+            {
+                "comment": "Recommendation 5.12",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "logs-no-alarm-root-usage.json": [
+            {
+                "comment": "Recommendation 5.3",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "logs-no-alarm-route-table-changes.json": [
+            {
+                "comment": "Recommendation 5.13",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "logs-no-alarm-s3-policy-changes.json": [
+            {
+                "comment": "Recommendation 5.8",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "logs-no-alarm-security-group-changes.json": [
+            {
+                "comment": "Recommendation 5.10",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "logs-no-alarm-signin-without-mfa.json": [
+            {
+                "comment": "Recommendation 5.2",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "logs-no-alarm-unauthorized-api-calls.json": [
+            {
+                "comment": "Recommendation 5.1",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "logs-no-alarm-vpc-changes.json": [
+            {
+                "comment": "Recommendation 5.14",
+                "enabled": true,
+                "level": "danger",
+                "scored": false
+            }
+        ],
+        "rds-instance-no-minor-upgrade.json": [
+            {
+                "comment": "Recommendation 3.2.2",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "rds-instance-publicly-accessible.json": [
+            {
+                "comment": "Recommendation 3.2.3",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "rds-instance-single-az.json": [
+            {
+                "comment": "Recommendation 3.2.4",
+                "enabled": true,
+                "level": "warning",
+                "scored": false
+            }
+        ],
+        "rds-instance-storage-not-encrypted.json": [
+            {
+                "comment": "Recommendation 3.2.1",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "s3-bucket-allowing-cleartext.json": [
+            {
+                "comment": "Recommendation 3.1.1",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "s3-bucket-no-default-encryption.json": [
+            {
+                "comment": "Recommendation 3.1.5",
+                "enabled": true,
+                "level": "warning",
+                "scored": false
+            }
+        ],
+        "s3-bucket-no-logging.json": [
+            {
+                "comment": "Recommendation 4.4",
+                "enabled": true,
+                "level": "warning",
+                "scored": false
+            }
+        ],
+        "s3-bucket-no-mfa-delete.json": [
+            {
+                "comment": "Recommendation 3.1.2",
+                "enabled": true,
+                "level": "warning",
+                "scored": false
+            }
+        ],
+        "s3-bucket-world-acl.json": [
+            {
+                "args": [
+                    "AllUsers",
+                    "read",
+                    "Bucket world-listable (anonymous)",
+                    "warning"
+                ],
+                "comment": "Recommendation 3.1.4 (Part 1/2)",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "AllUsers",
+                    "read_acp",
+                    "Bucket's permissions world-readable (anonymous)",
+                    "warning"
+                ],
+                "comment": "Recommendation 3.1.4 (Part 1/2)",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "AllUsers",
+                    "write",
+                    "Bucket world-writable (anonymous)",
+                    "danger"
+                ],
+                "comment": "Recommendation 3.1.4 (Part 1/2)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "AllUsers",
+                    "write_acp",
+                    "Bucket's permissions world-writable (anonymous)",
+                    "danger"
+                ],
+                "comment": "Recommendation 3.1.4 (Part 1/2)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "AuthenticatedUsers",
+                    "read",
+                    "Bucket world-listable",
+                    "danger"
+                ],
+                "comment": "Recommendation 3.1.4 (Part 1/2)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "AuthenticatedUsers",
+                    "read_acp",
+                    "Bucket's permissions world-readable",
+                    "warning"
+                ],
+                "comment": "Recommendation 3.1.4 (Part 1/2)",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "AuthenticatedUsers",
+                    "write",
+                    "Bucket world-writable",
+                    "danger"
+                ],
+                "comment": "Recommendation 3.1.4 (Part 1/2)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "AuthenticatedUsers",
+                    "write_acp",
+                    "Bucket's permissions world-writable",
+                    "danger"
+                ],
+                "comment": "Recommendation 3.1.4 (Part 1/2)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "s3-bucket-world-policy-star.json": [
+            {
+                "comment": "Recommendation 3.1.4 (Part 2/2)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "vpc-custom-network-acls-allow-all.json": [
+            {
+                "args": [
+                    "ingress",
+                    "source"
+                ],
+                "comment": "Recommendation 6.2 (Ingress)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "vpc-routing-tables-with-peering.json": [
+            {
+                "comment": "Recommendation 6.6",
+                "enabled": true,
+                "level": "warning",
+                "scored": false
+            }
+        ],
+        "vpc-subnet-without-flow-log.json": [
+            {
+                "comment": "Recommendation 4.7",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ]
+    }
+}

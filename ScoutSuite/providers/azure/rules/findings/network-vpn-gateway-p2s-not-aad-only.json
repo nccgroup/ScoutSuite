@@ -1,0 +1,27 @@
+{
+    "description": "VPN Gateway Point-to-Site Authentication Not Set to Microsoft Entra ID Only",
+    "rationale": "Client certificates and RADIUS credentials sit outside the organization's identity provider: a certificate is a long-lived file that works from any device holding it, and RADIUS relies on a separate credential store. A stolen certificate or RADIUS credential grants access to the virtual network with no Conditional Access, multifactor authentication, or central revocation.",
+    "remediation": "Note: The Audience value below is the Microsoft-registered Azure VPN Client app ID; substitute a custom audience app ID if the organization registered one. Remediate from Azure Portal 1. Go to Virtual network gateways. 2. Click the name of a VPN gateway. 3. Under Settings, click Point-to-site configuration. 4. Set Tunnel type to a value that includes OpenVPN (SSL). 5. In Authentication type, select Microsoft Entra ID in addition to the existing selection. 6. Set Tenant to https://login.microsoftonline.com/<tenant-id>, Audience to c632b3df-fb67-4d84-bdcf-b95ad541b5c8, and Issuer to https://sts.windows.net/<tenant-id>/. 7. Click Save, then click Download VPN client and deploy the Azure VPN Client profile to every point-to-site user. 8. After every user connects with Microsoft Entra ID, clear Azure certificate and RADIUS authentication, set Tunnel type to OpenVPN (SSL), and click Save. 9. Repeat steps 1-8 for each VPN gateway requiring remediation. Remediate from Azure CLI For each VPN gateway requiring remediation, add Microsoft Entra ID alongside the existing authentication type and protocols: az network vnet-gateway update --resource-group <resource-group> --name <gateway- name> --client-protocol <existing-protocols> OpenVPN --vpn-auth-type <existing- auth-type> AAD --aad-tenant \"https://login.microsoftonline.com/<tenant-id>\" --aad- audience \"c632b3df-fb67-4d84-bdcf-b95ad541b5c8\" --aad-issuer \"https://sts.windows.net/<tenant-id>/\" Deploy the Azure VPN Client profile to every user. After all users connect with Microsoft Entra ID, remove the other authentication types: az network vnet-gateway update --resource-group <resource-group> --name <gateway- name> --client-protocol OpenVPN --vpn-auth-type AAD",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "7.7"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "VPN Gateways",
+    "display_path": "network.subscriptions.id.vpn_gateways.id",
+    "path": "network.subscriptions.id.vpn_gateways.id",
+    "conditions": [
+        "and",
+        [
+            "network.subscriptions.id.vpn_gateways.id.p2s_aad_only_non_compliant",
+            "true",
+            ""
+        ]
+    ],
+    "key": "network-vpn-gateway-p2s-not-aad-only"
+}

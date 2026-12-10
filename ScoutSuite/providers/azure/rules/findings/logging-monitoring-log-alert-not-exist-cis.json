@@ -1,0 +1,37 @@
+{
+    "description": "Activity Log Alert Does Not Exist for _ARG_0_",
+    "rationale": "Monitoring for _ARG_0_ events provides visibility into critical control-plane changes across Azure subscriptions.",
+    "remediation": "Create an enabled Activity Log Alert scoped appropriately with an action group for _ARG_0_.",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "_ARG_1_"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/activity-log-alerts"
+    ],
+    "dashboard_name": "Activity Log Alerts",
+    "display_path": "loggingmonitoring.subscriptions.id.log_alerts.id",
+    "path": "loggingmonitoring.subscriptions.id.log_alerts.id",
+    "conditions": [
+        "or",
+        [
+            "loggingmonitoring.subscriptions.id.log_alerts.id._ARG_2_",
+            "false",
+            ""
+        ],
+        [
+            "loggingmonitoring.subscriptions.id.log_alerts.id._ARG_2_",
+            "null",
+            ""
+        ]
+    ],
+    "key": "logging-monitoring-log-alert-not-exist-_ARG_2_",
+    "arg_names": [
+        "Event Type",
+        "CIS v7.0.0 Control ID",
+        "Alert Attribute Name"
+    ]
+}

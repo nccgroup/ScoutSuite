@@ -1,0 +1,32 @@
+{
+    "description": "Keys in Key Vault Premium Are Not HSM-Protected",
+    "rationale": "Key Vault Premium accepts software-protected keys beside HSM-protected ones, and a software-protected key carries FIPS 140-2 Level 1 validation rather than the FIPS 140-3 Level 3 of HSM-protected key versions on HSM Platform 2. A vault chosen for HSM protection can therefore hold keys protected only to FIPS 140-2 Level 1, short of what a hardware key protection requirement demands.",
+    "remediation": "Note: Creating and disabling keys needs the Key Vault Crypto Officer role, or the Create and Update key permissions on a vault that uses access policies. Remediate from Azure CLI For each software-protected RSA key, create an HSM-protected replacement of the same size (for an EC key, use --kty EC-HSM --curve <curve>): az keyvault key create --vault-name <key-vault> --name <new-key-name> --kty RSA-HSM --size <key-size> Move each workload that uses the software-protected key to the new key, then disable the software-protected key: az keyvault key set-attributes --vault-name <key-vault> --name <key-name> --enabled false Remediate from PowerShell For each software-protected RSA key, create an HSM-protected replacement of the same size (for an EC key, use -KeyType EC -CurveName <curve>): Add-AzKeyVaultKey -VaultName <key-vault> -Name <new-key-name> -Destination HSM - KeyType RSA -Size <key-size> Move each workload that uses the software-protected key to the new key, then disable the software-protected key: Update-AzKeyVaultKey -VaultName <key-vault> -Name <key-name> -Enable $false",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.3.1.3"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Vaults",
+    "display_path": "keyvault.subscriptions.id.vaults.id",
+    "path": "keyvault.subscriptions.id.vaults.id",
+    "conditions": [
+        "and",
+        [
+            "keyvault.subscriptions.id.vaults.id.dataplane_status",
+            "equal",
+            "ok"
+        ],
+        [
+            "keyvault.subscriptions.id.vaults.id.premium_keys_not_hsm_protected",
+            "true",
+            ""
+        ]
+    ],
+    "key": "keyvault-premium-keys-not-hsm-protected"
+}

@@ -17,6 +17,11 @@
             "name": "CIS Amazon Web Services Foundations",
             "version": "1.2.0",
             "reference": "1.4"
+        },
+        {
+            "name": "CIS Amazon Web Services Foundations",
+            "reference": "2.12",
+            "version": "7.1.0"
         }
     ],
     "references": [

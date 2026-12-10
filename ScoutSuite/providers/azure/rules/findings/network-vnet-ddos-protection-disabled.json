@@ -1,0 +1,27 @@
+{
+    "description": "Virtual Network DDoS Network Protection Disabled",
+    "rationale": "Public IP addresses in an unprotected virtual network are exposed to volumetric, protocol, and resource-exhaustion DDoS attacks that can take hosted workloads offline. Network Protection tunes mitigation to the traffic profile of each protected public IP address and adds attack analytics and DDoS Rapid Response access during an attack.",
+    "remediation": "Remediate from Azure Portal 1. Go to Virtual networks. 2. Click the name of a virtual network. 3. Under Settings, click DDoS protection. 4. Next to DDoS Network Protection, click Enable. 5. Provide a DDoS protection plan resource ID, or select a DDoS protection plan from the drop-down menu. 6. Click Save. 7. Repeat steps 1-6 for each virtual network requiring remediation. Remediate from Azure CLI For each virtual network requiring remediation, run the following command to enable DDoS protection: az network vnet update --resource-group <resource-group> --name <virtual-network> - -ddos-protection true --ddos-protection-plan <ddos-protection-plan> Remediate from PowerShell For each virtual network requiring remediation, run the following commands to enable DDoS protection: $vnet = Get-AzVirtualNetwork -ResourceGroupName <resource-group> -Name <virtual- network> $vnet.DdosProtectionPlan = New-Object Microsoft.Azure.Commands.Network.Models.PSResourceId $vnet.DdosProtectionPlan.Id = '<ddos-protection-plan-id>' $vnet.EnableDdosProtection = $true $vnet | Set-AzVirtualNetwork",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.6"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Virtual Networks",
+    "display_path": "network.subscriptions.id.virtual_networks.id",
+    "path": "network.subscriptions.id.virtual_networks.id",
+    "conditions": [
+        "and",
+        [
+            "network.subscriptions.id.virtual_networks.id.enable_ddos_protection",
+            "false",
+            ""
+        ]
+    ],
+    "key": "network-vnet-ddos-protection-disabled"
+}

@@ -1,6 +1,7 @@
 from azure.mgmt.security import SecurityCenter
 
 from ScoutSuite.core.console import print_exception, print_debug
+from ScoutSuite.providers.azure.utils import arm_get_paginated
 from ScoutSuite.providers.utils import run_concurrently
 from ScoutSuite.utils import get_user_agent
 
@@ -17,6 +18,12 @@ class SecurityCenterFacade:
         return client
 
     async def get_pricings(self, subscription_id: str):
+        rest_items, err = await arm_get_paginated(
+            self.credentials,
+            f'/subscriptions/{subscription_id}/providers/Microsoft.Security/pricings?api-version=2024-01-01',
+        )
+        if not err and rest_items:
+            return rest_items
         try:
             client = self.get_client(subscription_id)
             pricings_list = await run_concurrently(
@@ -31,6 +38,13 @@ class SecurityCenterFacade:
             return []
 
     async def get_security_contacts(self, subscription_id: str):
+        rest_items, err = await arm_get_paginated(
+            self.credentials,
+            f'/subscriptions/{subscription_id}/providers/Microsoft.Security/securityContacts?api-version=2023-12-01-preview',
+        )
+        if not err and rest_items is not None:
+            if rest_items:
+                return rest_items
         try:
             client = self.get_client(subscription_id)
             return await run_concurrently(
@@ -53,7 +67,7 @@ class SecurityCenterFacade:
     async def get_information_protection_policies(self, subscription_id: str):
         try:
             client = self.get_client(subscription_id)
-            scope = f'/subscriptions/{self._subscription_id}'
+            scope = f'/subscriptions/{subscription_id}'
             return await run_concurrently(lambda: list(client.information_protection_policies.list(scope=scope)))
         except Exception as e:
             print_exception(f'Failed to retrieve information protection policies: {e}')
@@ -85,26 +99,9 @@ class SecurityCenterFacade:
             for i in results:
                 p.append(i)
         except Exception:
-        # TODO implement condition to pass only if the triggered error is MissingApiVersionParameter
             pass
         return p
-    
-    """
-    Commented out this part since a weird bug causes MissingApiVersionParameter errors to appear in the last response from Azure API. 
-    Workaround bypasses this but obviously not ideal.
-    
-    async def get_compliance_results(self, subscription_id: str):
-        try:
-            client = self.get_client(subscription_id)
-            scope = f'/subscriptions/{subscription_id}'
-            return await run_concurrently(
-                lambda: list(client.compliance_results.list(scope=scope))
-            )
-        except Exception as e:
-            print_exception(f'Failed to retrieve compliance results: {e}')
-            return []
-     """
-            
+
     async def get_compliance_results(self, subscription_id: str):
         try:
             client = self.get_client(subscription_id)

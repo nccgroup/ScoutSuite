@@ -1,0 +1,32 @@
+{
+    "description": "Defender for Cloud File Integrity Monitoring Disabled",
+    "rationale": "FIM provides a detection mechanism for compromised files. When FIM is enabled, critical system files are monitored for changes that might indicate a threat actor is attempting to modify system files for lateral compromise within a host operating system.",
+    "remediation": "Remediate from Azure Portal 1. From the Azure Portal Home page, select Microsoft Defender for Cloud 2. Under Management select Environment Settings 3. Select a subscription 4. Under Settings > Defender Plans, click Settings & monitoring 5. Under the Component column, locate the row for File Integrity Monitoring 6. Select On 7. Select Edit configuration and select the Log Analytics workspace that stores the change events, or select Create new 8. Select Apply 9. Click Continue in the top left 10. Select Save Repeat the above for any additional subscriptions. Remediate from Azure CLI This command sets Defender for Servers to Plan 2 and turns the component on. Before running it, run the audit command for VirtualMachines without the --query argument, and add one --extensions name=<extension-name> isEnabled=<True-or-False> argument for each other extension it lists, so that their settings are unchanged. This command does not select the Log Analytics workspace; select it in the Azure Portal as described above. az security pricing create --name VirtualMachines --tier Standard --subplan P2 -- extensions name=FileIntegrityMonitoring isEnabled=True Remediate from PowerShell This command sets Defender for Servers to Plan 2 and turns the component on. Before running it, run the PowerShell audit command and add an entry to the -Extension array for each other extension it lists, so that their settings are unchanged. This command does not select the Log Analytics workspace; select it in the Azure Portal as described above. Set-AzSecurityPricing -Name 'VirtualMachines' -PricingTier 'Standard' -SubPlan 'P2' -Extension '[{\"name\":\"FileIntegrityMonitoring\",\"isEnabled\":\"True\",\"additionalExtensionProperti es\":null}]'",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.1.3.5"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Pricings",
+    "display_path": "securitycenter.subscriptions.id.pricings.id",
+    "path": "securitycenter.subscriptions.id.pricings.id",
+    "conditions": [
+        "and",
+        [
+            "securitycenter.subscriptions.id.pricings.id.name",
+            "equal",
+            "VirtualMachines"
+        ],
+        [
+            "securitycenter.subscriptions.id.pricings.id.file_integrity_monitoring_enabled",
+            "false",
+            ""
+        ]
+    ],
+    "key": "securitycenter-file-integrity-monitoring-disabled"
+}

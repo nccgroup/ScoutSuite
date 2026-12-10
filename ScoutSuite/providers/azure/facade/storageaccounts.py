@@ -3,6 +3,7 @@ from azure.mgmt.monitor import MonitorManagementClient
 from azure.mgmt.storage import StorageManagementClient
 
 from ScoutSuite.core.console import print_exception
+from ScoutSuite.providers.azure.utils import arm_get_paginated
 from ScoutSuite.providers.utils import run_concurrently, get_and_set_concurrently
 from ScoutSuite.utils import get_user_agent
 
@@ -28,6 +29,23 @@ class StorageAccountsFacade:
             print_exception(f'Failed to retrieve storage accounts: {e}')
             return []
         else:
+            # Enrich from ARM REST 2023-01-01 for publicNetworkAccess and defaultToOAuthAuthentication
+            rest_accounts, err = await arm_get_paginated(
+                self.credentials,
+                f'/subscriptions/{subscription_id}/providers/Microsoft.Storage/storageAccounts?api-version=2023-01-01',
+            )
+            if not err and rest_accounts:
+                rest_by_id = {(a.get('id') or '').lower(): a for a in rest_accounts}
+                for sa in storage_accounts:
+                    rest_sa = rest_by_id.get((getattr(sa, 'id', '') or '').lower())
+                    if rest_sa:
+                        props = rest_sa.get('properties') or {}
+                        setattr(sa, 'public_network_access', props.get('publicNetworkAccess'))
+                        setattr(sa, 'default_to_o_auth_authentication', props.get('defaultToOAuthAuthentication'))
+                        if getattr(sa, 'minimum_tls_version', None) is None:
+                            setattr(sa, 'minimum_tls_version', props.get('minimumTlsVersion'))
+                        if getattr(sa, 'allow_blob_public_access', None) is None:
+                            setattr(sa, 'allow_blob_public_access', props.get('allowBlobPublicAccess'))
             await get_and_set_concurrently([self._get_and_set_activity_logs], storage_accounts,
                                            subscription_id=subscription_id)
             return storage_accounts
@@ -84,19 +102,3 @@ class StorageAccountsFacade:
             setattr(storage_account, 'activity_logs', [])
         else:
             setattr(storage_account, 'activity_logs', activity_logs)
-
-    # FIXME - not implemented by SDK
-    # async def get_queues(self, resource_group_name, storage_account_name, subscription_id: str):
-    #     try:
-    #         client = QueueServiceClient(account_url="https://{}.queue.core.windows.net".format(storage_account_name),
-    #                                      credential=self.credentials.aad_graph_credentials)
-    #
-    #         # queues = await run_concurrently(
-    #         #     lambda: list(client.queues.list(resource_group_name, storage_account_name))
-    #         # )
-    #     except Exception as e:
-    #         print_exception('Failed to retrieve queues: {}'.format(e))
-    #         return []
-    #     else:
-    #         return None
-    #         # return queues

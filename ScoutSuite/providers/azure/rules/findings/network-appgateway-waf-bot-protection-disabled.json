@@ -1,0 +1,27 @@
+{
+    "description": "Application Gateway WAF Bot Protection Disabled",
+    "rationale": "Internet traffic from bots can scrape, scan, and search for application vulnerabilities. Enabling bot protection stops requests from known malicious IP addresses and enhances the overall security of your application by reducing exposure to automated attacks.",
+    "remediation": "Remediate from Azure Portal 1. Go to Application gateways. 2. Click the name of an application gateway. 3. Under Settings, click Web application firewall. 4. Under Associated web application firewall policy, click the policy name. 5. Under Settings, click Managed rules. 6. Click Assign. 7. Under Bot Management ruleset, click to display the drop-down menu. 8. Select a Microsoft_BotManagerRuleSet. 9. Click Save. 10. Click X to close the panel. 11. Repeat steps 1-10 for each application gateway and firewall policy requiring remediation. Remediate from Azure CLI For each firewall policy requiring remediation, run the following command to enable bot protection: az network application-gateway waf-policy managed-rule rule-set add --resource- group <resource-group> --policy-name <firewall-policy> --type Microsoft_BotManagerRuleSet --version <0.1|1.0|1.1>",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "7.2.4"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Application Gateways",
+    "display_path": "network.subscriptions.id.application_gateways.id",
+    "path": "network.subscriptions.id.application_gateways.id",
+    "conditions": [
+        "and",
+        [
+            "network.subscriptions.id.application_gateways.id.waf_bot_protection_enabled",
+            "false",
+            ""
+        ]
+    ],
+    "key": "network-appgateway-waf-bot-protection-disabled"
+}

@@ -13,8 +13,8 @@ class BlobServices(AzureResources):
 
     async def fetch_all(self):
         raw_blob_services = await self.facade.storageaccounts.get_blob_services(self.resource_group_name,
-                                                                                    self.storage_account_name,
-                                                                                    self.subscription_id)
+                                                                                self.storage_account_name,
+                                                                                self.subscription_id)
         for raw_blob_service in raw_blob_services:
             id, blob_service = self._parse_blob_service(raw_blob_service)
             self[id] = blob_service
@@ -23,6 +23,9 @@ class BlobServices(AzureResources):
         blob_service = {}
         blob_service['id'] = get_non_provider_id(raw_blob_service.id.lower())
         blob_service['name'] = raw_blob_service.name
-        blob_service['soft_delete_enabled'] = raw_blob_service.delete_retention_policy.enabled
+        blob_service['soft_delete_enabled'] = bool(
+            raw_blob_service.delete_retention_policy
+            and raw_blob_service.delete_retention_policy.enabled
+        )
 
         return blob_service['id'], blob_service

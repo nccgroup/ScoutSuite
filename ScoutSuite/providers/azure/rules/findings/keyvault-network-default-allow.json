@@ -1,0 +1,27 @@
+{
+    "description": "Key Vault Default Network Access Rule Not Set to Deny",
+    "rationale": "With the default network access rule set to allow, the vault's data plane accepts connections from any internet address, and its virtual network and IP address rules have no effect, so the vault can appear network-restricted while it is not. A leaked token or a misassigned role can then be used against its keys, secrets, and certificates from anywhere.",
+    "remediation": "Complete the prerequisites in the Description before remediating. Remediate from Azure Portal 1. Go to Key vaults. 2. Click the name of a key vault. 3. Under Settings, click Networking. 4. On the Firewalls and virtual networks tab, next to Allow access from:, select Allow public access from specific virtual networks and IP addresses. 5. Add the virtual networks and IP addresses that require access. 6. Click Apply. 7. Repeat steps 1-6 for each key vault requiring remediation. Remediate from Azure CLI For each key vault requiring remediation, run the following command to set the default network action to deny: az keyvault update --resource-group <resource-group> --name <key-vault> --default- action Deny Remediate from PowerShell For each key vault requiring remediation, run the following command to set the default network action to deny: Update-AzKeyVaultNetworkRuleSet -VaultName <key-vault> -DefaultAction Deny",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.3.10"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Vaults",
+    "display_path": "keyvault.subscriptions.id.vaults.id",
+    "path": "keyvault.subscriptions.id.vaults.id",
+    "conditions": [
+        "and",
+        [
+            "keyvault.subscriptions.id.vaults.id.network_acls_default_deny",
+            "false",
+            ""
+        ]
+    ],
+    "key": "keyvault-network-default-allow"
+}

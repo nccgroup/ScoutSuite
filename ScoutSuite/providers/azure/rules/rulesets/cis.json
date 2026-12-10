@@ -1,0 +1,939 @@
+{
+    "about": "This ruleset covers recommendations from the CIS Microsoft Azure Foundations Benchmark v7.0.0.",
+    "rules": {
+        "aad-security-defaults-disabled.json": [
+            {
+                "comment": "Recommendation 5.1.1",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "aad-per-user-mfa-disabled.json": [
+            {
+                "comment": "Recommendation 5.1.3",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "aad-guest-users.json": [
+            {
+                "comment": "Recommendation 5.3.2 (Manual Review Aid)",
+                "enabled": true,
+                "level": "warning",
+                "scored": false
+            }
+        ],
+        "rbac-root-user-access-administrator-assigned.json": [
+            {
+                "comment": "Recommendation 5.3.3",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "rbac-custom-subscription-owner-role-not-allowed.json": [
+            {
+                "comment": "Recommendation 5.4",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "rbac-administering-resource-locks-assigned.json": [
+            {
+                "comment": "Recommendation 5.5 (Manual Review Aid)",
+                "enabled": true,
+                "level": "warning",
+                "scored": false
+            }
+        ],
+        "rbac-subscription-owners-count-invalid.json": [
+            {
+                "comment": "Recommendation 5.7",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "rbac-default-management-group-is-root.json": [
+            {
+                "comment": "Recommendation 5.8",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "rbac-management-group-creation-unrestricted.json": [
+            {
+                "comment": "Recommendation 5.9",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "aad-service-principal-role-with-client-secret.json": [
+            {
+                "comment": "Recommendation 5.11",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "rbac-unrestricted-role-assignment-delegation.json": [
+            {
+                "comment": "Recommendation 5.12",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "logging-monitoring-diagnostic-setting-does-not-exist.json": [
+            {
+                "comment": "Recommendation 6.1.1.1",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "logging-monitoring-diagnostic-setting-missing-categories.json": [
+            {
+                "comment": "Recommendation 6.1.1.2",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "logging-monitoring-logging-key-vault-disabled.json": [
+            {
+                "comment": "Recommendation 6.1.1.4",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "logging-monitoring-log-alert-not-exist-cis.json": [
+            {
+                "args": [
+                    "Create Policy Assignment",
+                    "6.1.2.1",
+                    "create_policy_assignment_exist"
+                ],
+                "comment": "Recommendation 6.1.2.1",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Delete Policy Assignment",
+                    "6.1.2.2",
+                    "delete_policy_assignment_exist"
+                ],
+                "comment": "Recommendation 6.1.2.2",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Create or Update Network Security Group",
+                    "6.1.2.3",
+                    "create_update_NSG_exist"
+                ],
+                "comment": "Recommendation 6.1.2.3",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Delete Network Security Group",
+                    "6.1.2.4",
+                    "delete_NSG_exist"
+                ],
+                "comment": "Recommendation 6.1.2.4",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Create or Update Security Solution",
+                    "6.1.2.5",
+                    "create_update_security_solution_exist"
+                ],
+                "comment": "Recommendation 6.1.2.5",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Delete Security Solution",
+                    "6.1.2.6",
+                    "delete_security_solution_exist"
+                ],
+                "comment": "Recommendation 6.1.2.6",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Create or Update SQL Server Firewall Rule",
+                    "6.1.2.7",
+                    "create_update_firewall_rule_exist"
+                ],
+                "comment": "Recommendation 6.1.2.7",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Delete SQL Server Firewall Rule",
+                    "6.1.2.8",
+                    "delete_firewall_rule_exist"
+                ],
+                "comment": "Recommendation 6.1.2.8",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Create or Update Public IP Address",
+                    "6.1.2.9",
+                    "create_update_public_ip_exist"
+                ],
+                "comment": "Recommendation 6.1.2.9",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Delete Public IP Address",
+                    "6.1.2.10",
+                    "delete_public_ip_exist"
+                ],
+                "comment": "Recommendation 6.1.2.10",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Service Health",
+                    "6.1.2.11",
+                    "service_health_alert_exist"
+                ],
+                "comment": "Recommendation 6.1.2.11",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Create Role Assignment",
+                    "6.1.2.12",
+                    "create_role_assignment_exist"
+                ],
+                "comment": "Recommendation 6.1.2.12",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Delete Role Assignment",
+                    "6.1.2.13",
+                    "delete_role_assignment_exist"
+                ],
+                "comment": "Recommendation 6.1.2.13",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Create or Update Policy Exemption",
+                    "6.1.2.14",
+                    "create_update_policy_exemption_exist"
+                ],
+                "comment": "Recommendation 6.1.2.14",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Delete Diagnostic Setting",
+                    "6.1.2.15",
+                    "delete_diagnostic_setting_exist"
+                ],
+                "comment": "Recommendation 6.1.2.15",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Delete Resource Lock",
+                    "6.1.2.16",
+                    "delete_resource_lock_exist"
+                ],
+                "comment": "Recommendation 6.1.2.16",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Update Key Vault Access Policy",
+                    "6.1.2.17",
+                    "update_key_vault_access_policy_exist"
+                ],
+                "comment": "Recommendation 6.1.2.17",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "logging-monitoring-app-insights-not-configured.json": [
+            {
+                "comment": "Recommendation 6.1.3.1",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "logging-monitoring-log-analytics-public-network-access-enabled.json": [
+            {
+                "comment": "Recommendation 6.1.6",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "network-security-groups-rule-inbound-service.json": [
+            {
+                "args": [
+                    "RDP",
+                    "3389",
+                    "7.1.1"
+                ],
+                "comment": "Recommendation 7.1.1 (RDP)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "SSH",
+                    "22",
+                    "7.1.5"
+                ],
+                "comment": "Recommendation 7.1.5 (SSH)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "network-security-groups-rule-inbound-service-winrm.json": [
+            {
+                "comment": "Recommendation 7.1.2 (WinRM)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "network-security-groups-rule-inbound-service-http.json": [
+            {
+                "comment": "Recommendation 7.1.3 (HTTP/HTTPS)",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "network-security-groups-rule-inbound-service-cis-udp.json": [
+            {
+                "comment": "Recommendation 7.1.4 (UDP)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "network-security-groups-rule-inbound-service-database.json": [
+            {
+                "comment": "Recommendation 7.1.6 (Database Ports)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "network-appgateway-http2-disabled.json": [
+            {
+                "comment": "Recommendation 7.2.1",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "network-appgateway-tls-below-1-2.json": [
+            {
+                "comment": "Recommendation 7.2.2",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "network-appgateway-tls-below-1-3.json": [
+            {
+                "comment": "Recommendation 7.2.3",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "network-appgateway-waf-bot-protection-disabled.json": [
+            {
+                "comment": "Recommendation 7.2.4",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "network-appgateway-waf-request-body-inspection-disabled.json": [
+            {
+                "comment": "Recommendation 7.2.5",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "network-appgateway-waf-disabled.json": [
+            {
+                "comment": "Recommendation 7.2.6",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "network-subnet-without-nsg.json": [
+            {
+                "comment": "Recommendation 7.4",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "network-watcher-not-enabled.json": [
+            {
+                "comment": "Recommendation 7.5",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "network-watcher-not-provisioned.json": [
+            {
+                "comment": "Recommendation 7.5 (Provisioning)",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "network-vnet-flow-log-retention-insufficient.json": [
+            {
+                "comment": "Recommendation 7.6",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "network-vpn-gateway-p2s-not-aad-only.json": [
+            {
+                "comment": "Recommendation 7.7",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "network-security-group-no-default-vnet-deny-override.json": [
+            {
+                "comment": "Recommendation 7.8",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "network-front-door-waf-disabled.json": [
+            {
+                "comment": "Recommendation 7.10",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "network-subnet-default-outbound-access-enabled.json": [
+            {
+                "comment": "Recommendation 7.11",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "network-nsg-flow-log-retention-insufficient.json": [
+            {
+                "comment": "Recommendation 7.12",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "securitycenter-defender-plan-disabled.json": [
+            {
+                "args": [
+                    "CloudPosture",
+                    "Defender CSPM",
+                    "8.1.1.1"
+                ],
+                "comment": "Recommendation 8.1.1.1",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Api",
+                    "APIs",
+                    "8.1.2.1"
+                ],
+                "comment": "Recommendation 8.1.2.1",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "VirtualMachines",
+                    "Servers",
+                    "8.1.3.1"
+                ],
+                "comment": "Recommendation 8.1.3.1",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Containers",
+                    "Containers",
+                    "8.1.4.1"
+                ],
+                "comment": "Recommendation 8.1.4.1",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "StorageAccounts",
+                    "Storage",
+                    "8.1.5.1"
+                ],
+                "comment": "Recommendation 8.1.5.1",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "AppServices",
+                    "App Services",
+                    "8.1.6.1"
+                ],
+                "comment": "Recommendation 8.1.6.1",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "CosmosDbs",
+                    "Azure Cosmos DB",
+                    "8.1.7.1"
+                ],
+                "comment": "Recommendation 8.1.7.1",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "OpenSourceRelationalDatabases",
+                    "Open-Source Relational Databases",
+                    "8.1.7.2"
+                ],
+                "comment": "Recommendation 8.1.7.2",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "SqlServers",
+                    "SQL Databases",
+                    "8.1.7.3"
+                ],
+                "comment": "Recommendation 8.1.7.3",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "SqlServerVirtualMachines",
+                    "SQL Servers on Machines",
+                    "8.1.7.4"
+                ],
+                "comment": "Recommendation 8.1.7.4",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "KeyVaults",
+                    "Key Vault",
+                    "8.1.8.1"
+                ],
+                "comment": "Recommendation 8.1.8.1",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            },
+            {
+                "args": [
+                    "Arm",
+                    "Resource Manager",
+                    "8.1.9.1"
+                ],
+                "comment": "Recommendation 8.1.9.1",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            },
+            {
+                "args": [
+                    "AI",
+                    "AI Services",
+                    "8.1.10.1"
+                ],
+                "comment": "Recommendation 8.1.10.1",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "securitycenter-settings-WDATP-integration-disabled.json": [
+            {
+                "comment": "Recommendation 8.1.3.3",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "securitycenter-agentless-vm-scanning-disabled.json": [
+            {
+                "comment": "Recommendation 8.1.3.4",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "securitycenter-file-integrity-monitoring-disabled.json": [
+            {
+                "comment": "Recommendation 8.1.3.5",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "securitycenter-ai-prompt-evidence-disabled.json": [
+            {
+                "comment": "Recommendation 8.1.10.2",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "virtual-machines-os-patch-assessment-not-automatic.json": [
+            {
+                "comment": "Recommendation 8.1.11",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "securitycenter-security-contacts-not-set.json": [
+            {
+                "comment": "Recommendations 8.1.14 - 8.1.17 (Contact missing)",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "securitycenter-security-contacts-no-admin-email-notifications.json": [
+            {
+                "comment": "Recommendation 8.1.14",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "securitycenter-security-contacts-email-not-set.json": [
+            {
+                "comment": "Recommendation 8.1.15",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "securitycenter-security-contacts-no-email-notifications.json": [
+            {
+                "comment": "Recommendation 8.1.16",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "securitycenter-security-contacts-no-attack-path-notifications.json": [
+            {
+                "comment": "Recommendation 8.1.17",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "keyvault-managed-hsm-logging-disabled.json": [
+            {
+                "comment": "Recommendation 8.3.1.2",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "keyvault-premium-keys-not-hsm-protected.json": [
+            {
+                "comment": "Recommendation 8.3.1.3",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "keyvault-managed-hsm-purge-protection-disabled.json": [
+            {
+                "comment": "Recommendation 8.3.1.4",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "keyvault-managed-hsm-public-network-access-enabled.json": [
+            {
+                "comment": "Recommendation 8.3.1.5",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "keyvault-managed-hsm-private-endpoint-missing.json": [
+            {
+                "comment": "Recommendation 8.3.1.6",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "keyvault-rbac-keys-without-expiration.json": [
+            {
+                "comment": "Recommendation 8.3.2",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "keyvault-policy-keys-without-expiration.json": [
+            {
+                "comment": "Recommendation 8.3.3",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "keyvault-rbac-secrets-without-expiration.json": [
+            {
+                "comment": "Recommendation 8.3.4",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "keyvault-policy-secrets-without-expiration.json": [
+            {
+                "comment": "Recommendation 8.3.5",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "keyvault-certificate-validity-exceeds-12-months.json": [
+            {
+                "comment": "Recommendation 8.3.6",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "keyvault-automatic-key-rotation-disabled.json": [
+            {
+                "comment": "Recommendation 8.3.7",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "keyvault-purge-protection-disabled.json": [
+            {
+                "comment": "Recommendation 8.3.8",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "keyvault-rbac-authorization-disabled.json": [
+            {
+                "comment": "Recommendation 8.3.9",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "keyvault-network-default-allow.json": [
+            {
+                "comment": "Recommendation 8.3.10",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "keyvault-public-network-access-enabled.json": [
+            {
+                "comment": "Recommendation 8.3.11",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "keyvault-private-endpoint-missing.json": [
+            {
+                "comment": "Recommendation 8.3.12",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "network-bastion-host-missing.json": [
+            {
+                "comment": "Recommendation 8.4.1",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "network-bastion-shareable-link-enabled.json": [
+            {
+                "comment": "Recommendation 8.4.2",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "network-public-ip-ddos-protection-disabled.json": [
+            {
+                "comment": "Recommendation 8.5",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "network-vnet-ddos-protection-disabled.json": [
+            {
+                "comment": "Recommendation 8.6",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "storageaccount-soft-delete-enabled.json": [
+            {
+                "comment": "Recommendation 9.1.1",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "storageaccount-public-network-access-enabled.json": [
+            {
+                "comment": "Recommendation 9.2.1.1",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "storageaccount-public-traffic-allowed.json": [
+            {
+                "comment": "Recommendation 9.2.1.2",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "storageaccount-default-entra-auth-disabled.json": [
+            {
+                "comment": "Recommendation 9.2.2.1",
+                "enabled": true,
+                "level": "warning",
+                "scored": true
+            }
+        ],
+        "storageaccount-account-allowing-clear-text.json": [
+            {
+                "comment": "Recommendation 9.2.3",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "storageaccount-minimum-tls-below-1-2.json": [
+            {
+                "comment": "Recommendation 9.2.4",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ],
+        "storageaccount-blob-anonymous-access-allowed.json": [
+            {
+                "comment": "Recommendation 9.2.5",
+                "enabled": true,
+                "level": "danger",
+                "scored": true
+            }
+        ]
+    }
+}

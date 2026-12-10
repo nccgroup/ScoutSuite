@@ -1,0 +1,27 @@
+{
+    "description": "Key Vault Managed HSM Missing Private Endpoint Connection",
+    "rationale": "Without a private endpoint, every client reaches the HSM's data plane over its public endpoint, so public network access cannot be disabled without cutting off every client; Managed HSM supports no virtual network service endpoints as an alternative. Key operations then cross public networks to an endpoint that any internet address can reach and probe.",
+    "remediation": "Note: A private endpoint carries client traffic only when the private DNS zone privatelink.managedhsm.azure.net is linked to the client's virtual network and holds a record for the HSM, so configure that zone with each endpoint. Remediate from Azure CLI For each Managed HSM requiring remediation, run the following command to create a private endpoint: az network private-endpoint create --resource-group <resource-group> --vnet-name <vnet-name> --subnet <subnet-name> --name <private-endpoint-name> --private- connection-resource-id <hsm-resource-id> --group-id managedhsm --connection-name <connection-name> --location <region> Remediate from PowerShell For each Managed HSM requiring remediation, run the following commands to create a private endpoint: $hsm = Get-AzKeyVaultManagedHsm -ResourceGroupName <resource-group> -Name <hsm- name> $subnet = Get-AzVirtualNetwork -ResourceGroupName <vnet-resource-group> -Name <vnet-name> | Get-AzVirtualNetworkSubnetConfig -Name <subnet-name> $connection = New-AzPrivateLinkServiceConnection -Name <connection-name> - PrivateLinkServiceId $hsm.ResourceId -GroupId managedhsm New-AzPrivateEndpoint -ResourceGroupName <resource-group> -Name <private-endpoint- name> -Location <region> -Subnet $subnet -PrivateLinkServiceConnection $connection",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.3.1.6"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Managed HSMs",
+    "display_path": "keyvault.subscriptions.id.managed_hsms.id",
+    "path": "keyvault.subscriptions.id.managed_hsms.id",
+    "conditions": [
+        "and",
+        [
+            "keyvault.subscriptions.id.managed_hsms.id.private_endpoint_enabled",
+            "false",
+            ""
+        ]
+    ],
+    "key": "keyvault-managed-hsm-private-endpoint-missing"
+}

@@ -54,7 +54,7 @@
                 "comment": "Recommendation 4.3 (Part 2/2)",
                 "enabled": true,
                 "level": "danger",
-                "scored": "true"
+                "scored": true
             }
         ],
         "ec2-default-security-group-with-rules.json": [
@@ -62,7 +62,7 @@
                 "comment": "Recommendation 4.3 (Part 1/2)",
                 "enabled": true,
                 "level": "danger",
-                "scored": "true"
+                "scored": true
             }
         ],
         "ec2-security-group-opens-known-port-to-all.json": [
@@ -397,7 +397,7 @@
                 "comment": "Recommendation 2.3 (Part 1/2)",
                 "enabled": true,
                 "level": "danger",
-                "score": true
+                "scored": true
             },
             {
                 "args": [
@@ -409,7 +409,7 @@
                 "comment": "Recommendation 2.3 (Part 1/2)",
                 "enabled": true,
                 "level": "danger",
-                "score": true
+                "scored": true
             },
             {
                 "args": [
@@ -421,7 +421,7 @@
                 "comment": "Recommendation 2.3 (Part 1/2)",
                 "enabled": true,
                 "level": "danger",
-                "score": true
+                "scored": true
             },
             {
                 "args": [
@@ -433,7 +433,7 @@
                 "comment": "Recommendation 2.3 (Part 1/2)",
                 "enabled": true,
                 "level": "danger",
-                "score": true
+                "scored": true
             },
             {
                 "args": [
@@ -445,7 +445,7 @@
                 "comment": "Recommendation 2.3 (Part 1/2)",
                 "enabled": true,
                 "level": "danger",
-                "score": true
+                "scored": true
             },
             {
                 "args": [
@@ -457,7 +457,7 @@
                 "comment": "Recommendation 2.3 (Part 1/2)",
                 "enabled": true,
                 "level": "danger",
-                "score": true
+                "scored": true
             },
             {
                 "args": [
@@ -469,7 +469,7 @@
                 "comment": "Recommendation 2.3 (Part 1/2)",
                 "enabled": true,
                 "level": "danger",
-                "score": true
+                "scored": true
             },
             {
                 "args": [
@@ -481,7 +481,7 @@
                 "comment": "Recommendation 2.3 (Part 1/2)",
                 "enabled": true,
                 "level": "danger",
-                "score": true
+                "scored": true
             }
         ],
         "s3-bucket-world-policy-star.json": [
@@ -489,7 +489,7 @@
                 "comment": "Recommendation 2.3 (Part 2/2)",
                 "enabled": true,
                 "level": "danger",
-                "score": true
+                "scored": true
             }
         ],
         "vpc-routing-tables-with-peering.json": [
@@ -497,7 +497,7 @@
                 "comment": "Recommendation 4.4",
                 "enabled": true,
                 "level": "warning",
-                "scored": "false"
+                "scored": false
             }
         ],
         "vpc-subnet-without-flow-log.json": [

@@ -6,6 +6,11 @@
             "name": "CIS Microsoft Azure Foundations",
             "version": "1.0.0",
             "reference": "6.3"
+        },
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "reference": "7.1.6",
+            "version": "7.0.0"
         }
     ],
     "dashboard_name": "NSGs",
