@@ -74,3 +74,24 @@ report-*
 *.prof
 
 !docker/bin
+
+# ScoutSuite Web GUI & User Data
+/User/*
+!/User/.gitkeep
+User/credentials/
+User/reports/
+User/*.db
+*.sqlite3
+
+# Frontend dependencies and builds
+gui/frontend/node_modules/
+gui/frontend/dist/
+gui/frontend/.vite/
+
+# Python Virtual Environments & Pytest cache
+.venv*/
+.pytest_cache/
+
+# Local Environment Variables (root-level only, not docker/)
+/.env
+/.env.*
