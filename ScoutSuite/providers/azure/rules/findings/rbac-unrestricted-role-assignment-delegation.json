@@ -1,0 +1,27 @@
+{
+    "description": "Unrestricted Role Assignment Management Delegation",
+    "rationale": "User Access Administrator and an unconstrained Role Based Access Control Administrator let the holder assign any role, including Owner, to any principal at their scope, themselves included. A compromised or careless delegate can therefore take full control of every resource in that scope and hand assignment rights to others, with no limit short of removing the assignment.",
+    "remediation": "Complete the prerequisites in the Description before remediating. Remediate from Azure Portal 1. Navigate to Subscriptions. 2. Select a subscription. 3. Click Access control (IAM). 4. Click Role assignments. 5. Check the box next to each assignment the audit identified. 6. Click Delete. 7. Click Yes. 8. Click + Add. 9. Click Add role assignment. 10. Click Privileged administrator roles. 11. Select Role Based Access Control Administrator. 12. Click Next. 13. Click + Select members. 14. Select the delegate. 15. Click Select. 16. Click Next. 17. Under What user can do, select Allow user to only assign selected roles to selected principals (fewer privileges). 18. Click Select roles and principals. 19. Click Configure on the condition template that fits the delegation, such as Constrain roles. 20. Select the roles, and the principal types or principals, the delegate may assign. 21. Click Save. 22. Click Review + assign. 23. Repeat steps 1-22 for each delegate and subscription. Remove an assignment inherited from a management group at the management group scope, using Azure CLI or PowerShell. Remediate from Azure CLI Save the condition to condition.txt; this example limits the delegate to assigning and removing the listed roles:  ((!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})) OR (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {<role-definition-id>})) AND ((!(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'})) OR (@Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {<role-definition-id>})) Remove each assignment the audit returned: az role assignment delete --ids <role-assignment-id> Assign the constrained role, where <principal-type> is User, Group, or ServicePrincipal: condition=$(cat condition.txt) az role assignment create --assignee-object-id <object-id> --assignee-principal- type <principal-type> --role \"Role Based Access Control Administrator\" --scope <scope> --condition \"$condition\" --condition-version \"2.0\" Remediate from PowerShell Remove each assignment the audit returned: Remove-AzRoleAssignment -ObjectId <object-id> -RoleDefinitionName \"<role-name>\" - Scope <scope> Assign the constrained role with the condition saved in condition.txt: New-AzRoleAssignment -ObjectId <object-id> -RoleDefinitionName \"Role Based Access Control Administrator\" -Scope <scope> -Condition (Get-Content -Path condition.txt - Raw) -ConditionVersion \"2.0\"",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "5.12"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Role Assignments",
+    "display_path": "rbac.subscriptions.id.role_assignments.id",
+    "path": "rbac.subscriptions.id.role_assignments.id",
+    "conditions": [
+        "and",
+        [
+            "rbac.subscriptions.id.role_assignments.id.unrestricted_rbac_delegation",
+            "true",
+            ""
+        ]
+    ],
+    "key": "rbac-unrestricted-role-assignment-delegation"
+}

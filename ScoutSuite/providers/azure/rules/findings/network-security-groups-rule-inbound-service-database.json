@@ -1,0 +1,45 @@
+{
+    "description": "Security Group Rules Allowing Inbound Database Port Access",
+    "rationale": "A database port reachable from the Internet exposes the engine's authentication to password guessing and its listener to exploitation of unpatched vulnerabilities. An attacker who gets in can read, alter, or delete the data directly and use the virtual machine to reach other resources on the virtual network.",
+    "remediation": "Remediate from Azure Portal 1. Go to Network security groups. 2. Click the name of a network security group. 3. Under Settings, click Inbound security rules. 4. Identify any inbound security rule matching: \u2022 Port: 1433, 1434, 1521, 3306, 5432, 6379, 27017, Any, or a range including any of these ports \u2022 Protocol: TCP, UDP, or Any \u2022 Source: 0.0.0.0/0, ::/0, Internet, or Any \u2022 Action: Allow 5. For a matching rule that also allows other ports (Any, a broad range, or several ports), click the rule, then either replace Destination port ranges with explicit ports or ranges that exclude the database ports, or set Source to IP Addresses and enter the trusted addresses in Source IP addresses/CIDR ranges. Click Save. 6. For a matching rule that exists only for database access, check the box next to the rule, click Delete, then click Yes. 7. Repeat steps 1-6 for each network security group requiring remediation. Remediate from Azure CLI For a rule that exists only for database access, delete it: az network nsg rule delete --resource-group <resource-group> --nsg-name <network- security-group> --name <rule> For a rule that also allows other ports, restrict its source or remove the database ports from its destination ports instead: az network nsg rule update --resource-group <resource-group> --nsg-name <network- security-group> --name <rule> --source-address-prefixes <trusted-address-range> az network nsg rule update --resource-group <resource-group> --nsg-name <network- security-group> --name <rule> --destination-port-ranges <ports-without-database- ports>  Remediate from PowerShell For a rule that exists only for database access, delete it: Get-AzNetworkSecurityGroup -ResourceGroupName <resource-group> -Name <network- security-group> | Remove-AzNetworkSecurityRuleConfig -Name <rule> | Set- AzNetworkSecurityGroup For a rule that also allows other ports, restrict its source instead, or assign the remaining ports to DestinationPortRange the same way: $nsg = Get-AzNetworkSecurityGroup -ResourceGroupName <resource-group> -Name <network-security-group> ($nsg.SecurityRules | Where-Object { $_.Name -eq '<rule>' }).SourceAddressPrefix = [System.String[]]@('<trusted-address-range>') $nsg | Set-AzNetworkSecurityGroup",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "7.1.6"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "NSGs",
+    "display_path": "network.subscriptions.id.security_groups.id",
+    "path": "network.subscriptions.id.security_groups.id.security_rules.id",
+    "conditions": [
+        "and",
+        [
+            "network.subscriptions.id.security_groups.id.security_rules.id.destination_ports",
+            "portsInPortList",
+            [
+                "1433",
+                "1434",
+                "1521",
+                "3306",
+                "5432",
+                "6379",
+                "27017"
+            ]
+        ],
+        [
+            "_INCLUDE_(conditions/exposed-to-the-internet.json)",
+            "",
+            ""
+        ],
+        [
+            "_INCLUDE_(conditions/allow-tcp.json)",
+            "",
+            ""
+        ]
+    ],
+    "key": "network-security-groups-rule-inbound-service-database"
+}

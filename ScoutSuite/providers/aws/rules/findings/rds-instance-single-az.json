@@ -1,6 +1,13 @@
 {
     "description": "Single AZ RDS Instance",
     "rationale": "In case of failure, with a single-AZ deployment configuration, should an availability zone specific database failure occur, Amazon RDS can not automatically fail over to the standby availability zone.",
+    "compliance": [
+        {
+            "name": "CIS Amazon Web Services Foundations",
+            "reference": "3.2.4",
+            "version": "7.1.0"
+        }
+    ],
     "references": [
         "https://aws.amazon.com/rds/features/multi-az/"
     ],

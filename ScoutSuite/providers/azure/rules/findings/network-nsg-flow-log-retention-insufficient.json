@@ -1,0 +1,27 @@
+{
+    "description": "Legacy NSG Flow Log Retention Less Than 90 Days",
+    "rationale": "Flow log records are the evidence used to reconstruct network connections during an investigation, and an intrusion can go undetected for weeks. With a short retention period, the records of an attacker's connections are deleted before anyone looks for them, leaving no network trail of entry or lateral movement.",
+    "remediation": "Remediate from Azure Portal 1. Go to Network Watcher. 2. Under Logs, select Flow logs. 3. Click the name of a network security group flow log requiring remediation. 4. If the flow log was left disabled by migration to virtual network flow logs, click Delete and confirm, then skip to the next flow log. 5. Set Status to On. 6. Set Retention days to 0 or to 90 or more. 7. Click Save. 8. Repeat steps 1-7 for each network security group flow log requiring remediation. Remediate from Azure CLI For each network security group flow log still in use, run the following command, setting --retention to 0 or to 90 or more: az network watcher flow-log update --location <location> --name <flow-log-name> -- enabled true --retention <number-of-days> For each flow log left disabled by migration to virtual network flow logs, delete it instead: az network watcher flow-log delete --location <location> --name <flow-log-name>",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "7.12"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Flow Logs",
+    "display_path": "network.subscriptions.id.flow_logs.id",
+    "path": "network.subscriptions.id.flow_logs.id",
+    "conditions": [
+        "and",
+        [
+            "network.subscriptions.id.flow_logs.id.nsg_flow_log_non_compliant",
+            "true",
+            ""
+        ]
+    ],
+    "key": "network-nsg-flow-log-retention-insufficient"
+}

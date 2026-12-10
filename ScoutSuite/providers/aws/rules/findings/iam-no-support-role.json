@@ -12,6 +12,11 @@
             "name": "CIS Amazon Web Services Foundations",
             "version": "1.2.0",
             "reference": "1.20"
+        },
+        {
+            "name": "CIS Amazon Web Services Foundations",
+            "reference": "2.15",
+            "version": "7.1.0"
         }
     ],
     "dashboard_name": "Policies",

@@ -11,6 +11,26 @@
             "name": "CIS Microsoft Azure Foundations",
             "version": "1.0.0",
             "reference": "2.17"
+        },
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.1.14"
+        },
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.1.15"
+        },
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.1.16"
+        },
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.1.17"
         }
     ],
     "dashboard_name": "Security Center",

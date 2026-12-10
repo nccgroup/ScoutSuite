@@ -1,0 +1,27 @@
+{
+    "description": "Log Analytics Workspace Allows Public Network Ingestion or Queries",
+    "rationale": "With public access enabled, the workspace answers queries and accepts ingestion from any internet-connected client that holds a valid credential. A stolen credential therefore exposes the security evidence collected in the workspace to bulk reading from anywhere, and lets an attacker write fabricated records into it, with no network boundary behind authentication to contain either.",
+    "remediation": "Complete the prerequisites in the Description before remediating. Remediate from Azure Portal 1. Sign in to the Azure portal. 2. Navigate to Log Analytics workspaces. 3. Click the name of a workspace. 4. Under Settings, click Network Isolation. 5. Set Allow public network access for ingestion to No. 6. Set Allow public network access for queries to No. 7. Click Save. 8. Repeat steps 2-7 for each workspace requiring remediation. Remediate from Azure CLI For each workspace requiring remediation, run the following command: az monitor log-analytics workspace update --resource-group <resource-group-name> -- workspace-name <workspace-name> --ingestion-access Disabled --query-access Disabled Remediate from PowerShell For each workspace requiring remediation, run the following command: Set-AzOperationalInsightsWorkspace -ResourceGroupName <resource-group-name> -Name <workspace-name> -PublicNetworkAccessForIngestion Disabled - PublicNetworkAccessForQuery Disabled",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "6.1.6"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Log Analytics Workspaces",
+    "display_path": "loggingmonitoring.subscriptions.id.log_analytics_workspaces.id",
+    "path": "loggingmonitoring.subscriptions.id.log_analytics_workspaces.id",
+    "conditions": [
+        "and",
+        [
+            "loggingmonitoring.subscriptions.id.log_analytics_workspaces.id.public_network_access_disabled",
+            "false",
+            ""
+        ]
+    ],
+    "key": "logging-monitoring-log-analytics-public-network-access-enabled"
+}

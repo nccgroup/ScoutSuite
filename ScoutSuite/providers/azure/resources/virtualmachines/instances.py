@@ -63,10 +63,10 @@ class Instances(AzureResources):
         instance_dict['license_type'] = raw_instance.license_type
 
         # TODO process and display the below
-        instance_dict['hardware_profile'] = raw_instance.hardware_profile.vm_size
+        instance_dict['hardware_profile'] = raw_instance.hardware_profile.vm_size if raw_instance.hardware_profile is not None else None
         
         # Handle VMs without diagnostics profile configured
-        if raw_instance.diagnostics_profile is not None:
+        if raw_instance.diagnostics_profile is not None and raw_instance.diagnostics_profile.boot_diagnostics is not None:
             instance_dict['diagnostics_profile'] = {'Boot Diagnostics': True if raw_instance.diagnostics_profile.boot_diagnostics.enabled else None}
         
         instance_dict['os_profile'] = {}
@@ -75,49 +75,65 @@ class Instances(AzureResources):
             instance_dict['os_profile']['Allow Extension Operations'] = raw_instance.os_profile.allow_extension_operations
             instance_dict['os_profile']['Computer Name'] = raw_instance.os_profile.computer_name
             instance_dict['os_profile']['Custom Data'] = raw_instance.os_profile.custom_data
-            instance_dict['os_profile']['Secrets'] = ''.join(raw_instance.os_profile.secrets)
+            instance_dict['os_profile']['Secrets'] = ''.join(raw_instance.os_profile.secrets or [])
             if raw_instance.os_profile.windows_configuration:
                 instance_dict['os_profile']['Unnatended Content'] = raw_instance.os_profile.windows_configuration.additional_unattend_content
                 instance_dict['os_profile']['Automatic Updates'] = raw_instance.os_profile.windows_configuration.enable_automatic_updates
                 instance_dict['os_profile']['VM Agent Provision'] = raw_instance.os_profile.windows_configuration.provision_vm_agent
                 instance_dict['os_profile']['Windows Remote Management'] = raw_instance.os_profile.windows_configuration.win_rm
+                patch_settings = getattr(raw_instance.os_profile.windows_configuration, 'patch_settings', None)
+                instance_dict['os_patch_assessment_mode'] = getattr(patch_settings, 'assessment_mode', None) if patch_settings else None
             elif raw_instance.os_profile.linux_configuration:
                 instance_dict['os_profile']['Disable Password Authentication'] = raw_instance.os_profile.linux_configuration.disable_password_authentication
                 instance_dict['os_profile']['VM Agent Provision'] = raw_instance.os_profile.linux_configuration.provision_vm_agent
+                patch_settings = getattr(raw_instance.os_profile.linux_configuration, 'patch_settings', None)
+                instance_dict['os_patch_assessment_mode'] = getattr(patch_settings, 'assessment_mode', None) if patch_settings else None
+            else:
+                instance_dict['os_patch_assessment_mode'] = None
+        else:
+            instance_dict['os_patch_assessment_mode'] = None
 
         if raw_instance.storage_profile is not None:
             instance_dict['storage_profile'] = {}
             if raw_instance.storage_profile.image_reference is not None:
                 instance_dict['storage_profile']['Publisher'] = raw_instance.storage_profile.image_reference.publisher
-            instance_dict['storage_profile']['Release'] = raw_instance.storage_profile.image_reference.version
-            instance_dict['storage_profile']['SKU'] = raw_instance.storage_profile.image_reference.sku
-            instance_dict['storage_profile']['Offer'] = raw_instance.storage_profile.image_reference.offer
-            instance_dict['storage_profile']['Exact Version'] = raw_instance.storage_profile.image_reference.exact_version
-            instance_dict['storage_profile']['OS Disk Size (GB)'] = raw_instance.storage_profile.os_disk.disk_size_gb
-            instance_dict['storage_profile']['OS Disk Name'] = raw_instance.storage_profile.os_disk.name
-            instance_dict['storage_profile']['OS Disk VHD'] = raw_instance.storage_profile.os_disk.vhd
-            if raw_instance.storage_profile.os_disk.managed_disk:
-                instance_dict['storage_profile'][
-                    'OS Managed Disk ID'] = raw_instance.storage_profile.os_disk.managed_disk.id.split('/')[-1]
-                instance_dict['storage_profile'][
-                    'OS Managed Disk Storage Account Type'] = raw_instance.storage_profile.os_disk.managed_disk.storage_account_type
+                instance_dict['storage_profile']['Release'] = raw_instance.storage_profile.image_reference.version
+                instance_dict['storage_profile']['SKU'] = raw_instance.storage_profile.image_reference.sku
+                instance_dict['storage_profile']['Offer'] = raw_instance.storage_profile.image_reference.offer
+                instance_dict['storage_profile']['Exact Version'] = raw_instance.storage_profile.image_reference.exact_version
             else:
-                instance_dict['storage_profile']['OS Managed Disk ID'] = None
-                instance_dict['storage_profile']['OS Managed Disk Storage Account Type'] = None
+                instance_dict['storage_profile']['Publisher'] = None
+                instance_dict['storage_profile']['Release'] = None
+                instance_dict['storage_profile']['SKU'] = None
+                instance_dict['storage_profile']['Offer'] = None
+                instance_dict['storage_profile']['Exact Version'] = None
+            if raw_instance.storage_profile.os_disk is not None:
+                instance_dict['storage_profile']['OS Disk Size (GB)'] = raw_instance.storage_profile.os_disk.disk_size_gb
+                instance_dict['storage_profile']['OS Disk Name'] = raw_instance.storage_profile.os_disk.name
+                instance_dict['storage_profile']['OS Disk VHD'] = raw_instance.storage_profile.os_disk.vhd
+                if raw_instance.storage_profile.os_disk.managed_disk:
+                    instance_dict['storage_profile'][
+                        'OS Managed Disk ID'] = raw_instance.storage_profile.os_disk.managed_disk.id.split('/')[-1]
+                    instance_dict['storage_profile'][
+                        'OS Managed Disk Storage Account Type'] = raw_instance.storage_profile.os_disk.managed_disk.storage_account_type
+                else:
+                    instance_dict['storage_profile']['OS Managed Disk ID'] = None
+                    instance_dict['storage_profile']['OS Managed Disk Storage Account Type'] = None
             if raw_instance.storage_profile.data_disks is not None and raw_instance.storage_profile.data_disks:
                 instance_dict['storage_profile']['Data Disks'] = ["{} ({}GB)".format(disk.name, disk.disk_size_gb) for disk in raw_instance.storage_profile.data_disks]
         else:
             instance_dict['storage_profile'] = None
 
         instance_dict['network_interfaces'] = []
-        for interface in raw_instance.network_profile.network_interfaces:
-            instance_dict['network_interfaces'].append(get_non_provider_id(interface.id))
+        if raw_instance.network_profile is not None and raw_instance.network_profile.network_interfaces:
+            for interface in raw_instance.network_profile.network_interfaces:
+                instance_dict['network_interfaces'].append(get_non_provider_id(interface.id))
 
         instance_dict['extensions'] = await self.facade.virtualmachines.get_instance_extensions(
             subscription_id=self.subscription_id,
             instance_name=instance_dict['name'],
             resource_group=get_resource_group_name(raw_instance.id))
 
-        instance_dict['extension_names'] = [extension.name for extension in instance_dict['extensions']]
+        instance_dict['extension_names'] = [extension.name for extension in (instance_dict['extensions'] or [])]
 
         return instance_dict['id'], instance_dict

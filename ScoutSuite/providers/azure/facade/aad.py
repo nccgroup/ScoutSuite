@@ -1,6 +1,7 @@
 from msgraph.core import GraphClient
 
 from ScoutSuite.core.console import print_exception
+from ScoutSuite.providers.azure.utils import graph_get, graph_get_paginated
 
 
 class AADFacade:
@@ -108,4 +109,64 @@ class AADFacade:
             return policies_response
         except Exception as e:
             print_exception(f'Failed to retrieve policies: {e}')
-            return []
+            return {}
+
+    async def get_security_defaults_policy(self):
+        """Fetch Microsoft Entra ID security defaults policy (CIS 5.1.1)."""
+        payload, err = await graph_get(
+            self.credentials, 'policies/identitySecurityDefaultsEnforcementPolicy', api_version='v1.0'
+        )
+        if err:
+            return {'status': 'error', 'error': err, 'isEnabled': None}
+        return {'status': 'ok', 'isEnabled': bool((payload or {}).get('isEnabled'))}
+
+    async def get_per_user_mfa_summary(self):
+        """Evaluate per-user MFA state for all enabled users via Graph beta (CIS 5.1.3)."""
+        users, err = await graph_get_paginated(
+            self.credentials,
+            'users?$select=id,userPrincipalName,displayName,userType,accountEnabled',
+            api_version='v1.0',
+        )
+        if err:
+            return {
+                'status': 'error',
+                'error': err,
+                'checked_users': 0,
+                'non_compliant_users': [],
+                'all_compliant': None,
+            }
+
+        enabled_users = [u for u in users if u.get('accountEnabled') is not False]
+        non_compliant = []
+        checked = 0
+        for user in enabled_users:
+            uid = user.get('id')
+            if not uid:
+                continue
+            req, uerr = await graph_get(
+                self.credentials, f'users/{uid}/authentication/requirements', api_version='beta'
+            )
+            if uerr:
+                return {
+                    'status': 'error',
+                    'error': uerr,
+                    'checked_users': checked,
+                    'non_compliant_users': non_compliant,
+                    'all_compliant': None,
+                }
+            checked += 1
+            state = ((req or {}).get('perUserMfaState') or '').lower()
+            if state not in ('enabled', 'enforced'):
+                non_compliant.append({
+                    'id': uid,
+                    'userPrincipalName': user.get('userPrincipalName'),
+                    'perUserMfaState': state or 'disabled',
+                })
+
+        return {
+            'status': 'ok',
+            'error': None,
+            'checked_users': checked,
+            'non_compliant_users': non_compliant,
+            'all_compliant': len(non_compliant) == 0 if checked > 0 else None,
+        }

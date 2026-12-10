@@ -1,0 +1,27 @@
+{
+    "description": "Azure Front Door Profile Missing Web Application Firewall Protection",
+    "rationale": "Applications published through Azure Front Door are reachable from the internet, so injection, cross-site scripting, malicious bot, and HTTP flood traffic arrives at the edge first. A WAF policy blocks these requests before they reach the origin, and Microsoft updates its managed rule sets as new attack signatures appear.",
+    "remediation": "Remediate from Azure Portal 1. Click Create a resource, search for Web Application Firewall (WAF), select it, and click Create. 2. On the Basics tab, set Policy for to Global WAF (Front Door), set Front door tier to the tier of the profile, and set Policy state to Enabled. 3. On the Managed rules and Policy settings tabs, configure the rule sets and settings the application requires. 4. On the Association tab, click Associate a Front door profile, select the profile, set Association scope to Domain, select every domain in the profile, and click Add. 5. Click Review + create, then click Create. 6. Repeat steps 1-5 for each Azure Front Door profile requiring remediation. Remediate from Azure CLI Run the following command to create a WAF policy. For a Standard tier profile, use Standard_AzureFrontDoor as the SKU: az network front-door waf-policy create --name <waf-policy-name> --resource-group <resource-group> --sku Premium_AzureFrontDoor --disabled false --mode Prevention Run the following command to associate the WAF policy with the profile's domains, listing every endpoint and custom domain ID: az afd security-policy create --resource-group <resource-group> --profile-name <profile-name> --security-policy-name <security-policy-name> --domains <domain-id- 1> <domain-id-2> --waf-policy <waf-policy-id>",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "7.10"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Front Doors",
+    "display_path": "network.subscriptions.id.front_doors.id",
+    "path": "network.subscriptions.id.front_doors.id",
+    "conditions": [
+        "and",
+        [
+            "network.subscriptions.id.front_doors.id.waf_enabled",
+            "false",
+            ""
+        ]
+    ],
+    "key": "network-front-door-waf-disabled"
+}

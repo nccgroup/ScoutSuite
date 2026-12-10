@@ -1,0 +1,37 @@
+{
+    "description": "Microsoft Defender for _ARG_1_ Not Enabled",
+    "rationale": "Enabling Microsoft Defender for _ARG_1_ provides threat protection and security posture monitoring for Azure workloads.",
+    "remediation": "Enable Standard pricing tier for the _ARG_0_ plan in Microsoft Defender for Cloud.",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "_ARG_2_"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction"
+    ],
+    "dashboard_name": "Pricings",
+    "display_path": "securitycenter.subscriptions.id.pricings.id",
+    "path": "securitycenter.subscriptions.id.pricings.id",
+    "conditions": [
+        "and",
+        [
+            "securitycenter.subscriptions.id.pricings.id.name",
+            "equal",
+            "_ARG_0_"
+        ],
+        [
+            "securitycenter.subscriptions.id.pricings.id.pricing_tier",
+            "notEqual",
+            "Standard"
+        ]
+    ],
+    "key": "securitycenter-defender-plan-_ARG_0_-disabled",
+    "arg_names": [
+        "Defender Plan Name",
+        "Human Readable Label",
+        "CIS v7.0.0 Control ID"
+    ]
+}

@@ -12,6 +12,11 @@
             "name": "App Defense Alliance Cloud Profile",
             "version": "1.0",
             "reference": "6.8.1"
+        },
+        {
+            "name": "CIS Google Cloud Platform Foundations",
+            "reference": "4.9",
+            "version": "5.0.0"
         }
     ],
     "references": [

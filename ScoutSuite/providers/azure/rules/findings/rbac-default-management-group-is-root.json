@@ -1,0 +1,32 @@
+{
+    "description": "Default Management Group Is Set to Root Management Group",
+    "rationale": "With the root management group as the default, a new subscription inherits only root- scope policy and role assignments, which organizations often keep minimal because they reach every resource in the tenant. Resources deployed before the subscription is moved run without the organization's guardrails, and compliance reporting scoped to child management groups does not cover them.",
+    "remediation": "Note: These steps require the Hierarchy Settings Administrator or Owner role on the root management group. Remediate from Azure Portal 1. Navigate to Management groups. 2. Click the root management group (displayed by default as Tenant Root Group). 3. Click Settings. 4. Click Change default management group. 5. Select the management group designated for new subscriptions. 6. Click Select. Remediate from Azure CLI Set the default management group with update, or with create if the audit returned no hierarchy settings: az account management-group hierarchy-settings update --name <tenant-id> --default- management-group /providers/Microsoft.Management/managementGroups/<management- group-id> az account management-group hierarchy-settings create --name <tenant-id> --default- management-group /providers/Microsoft.Management/managementGroups/<management- group-id> Remediate from PowerShell Set the default management group with Update- AzManagementGroupHierarchySetting, or with New- AzManagementGroupHierarchySetting if the audit returned no hierarchy settings: Update-AzManagementGroupHierarchySetting -GroupName <tenant-id> - DefaultManagementGroup <management-group-id> New-AzManagementGroupHierarchySetting -GroupName <tenant-id> - DefaultManagementGroup <management-group-id>",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "5.8"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Custom Roles Report",
+    "display_path": "rbac.subscriptions.id.custom_roles_report.id",
+    "path": "rbac.subscriptions.id.custom_roles_report.id",
+    "conditions": [
+        "and",
+        [
+            "rbac.subscriptions.id.custom_roles_report.id.management_group_settings_status",
+            "equal",
+            "ok"
+        ],
+        [
+            "rbac.subscriptions.id.custom_roles_report.id.default_mg_is_not_root",
+            "false",
+            ""
+        ]
+    ],
+    "key": "rbac-default-management-group-is-root"
+}

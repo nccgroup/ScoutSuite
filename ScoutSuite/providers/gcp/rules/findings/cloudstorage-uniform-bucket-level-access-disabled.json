@@ -7,6 +7,11 @@
             "name": "CIS Google Cloud Platform Foundations",
             "version": "1.1.0",
             "reference": "5.2"
+        },
+        {
+            "name": "CIS Google Cloud Platform Foundations",
+            "reference": "5.2",
+            "version": "5.0.0"
         }
     ],
     "references": [

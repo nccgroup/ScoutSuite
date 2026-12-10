@@ -17,6 +17,11 @@
             "name": "CIS Amazon Web Services Foundations",
             "version": "1.2.0",
             "reference": "3.7"
+        },
+        {
+            "name": "CIS Amazon Web Services Foundations",
+            "reference": "5.7",
+            "version": "7.1.0"
         }
     ],
     "dashboard_name": "Alarms",

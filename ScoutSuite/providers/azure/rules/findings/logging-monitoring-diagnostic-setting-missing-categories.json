@@ -1,0 +1,27 @@
+{
+    "description": "Subscription Diagnostic Setting Missing Required Log Categories",
+    "rationale": "Administrative records every Resource Manager write, delete, and action, including role assignment changes; Security records Microsoft Defender for Cloud alerts; Policy records Azure Policy audit and deny actions; and Alert records alert activations. A setting that omits them drops the events an investigation of a control-plane intrusion relies on, and they are lost after the activity log's 90-day retention.",
+    "remediation": "Remediate from Azure Portal 1. Go to Monitor. 2. Click Activity log. 3. Click Export Activity Logs. 4. Select a subscription. 5. Click Edit setting next to a diagnostic setting that has a destination. 6. Under Categories, check Administrative, Alert, Policy, and Security. 7. Click Save. 8. Repeat steps 4-7 for each subscription. Remediate from Azure CLI Run the following command for each subscription, using the name of the existing diagnostic setting, and add any other categories it already exports to the --logs list: az monitor diagnostic-settings subscription update --subscription <subscription-id> --name <diagnostic-setting-name> --logs '[{\"category\":\"Administrative\",\"enabled\":true},{\"category\":\"Alert\",\"enabled\":true}, {\"category\":\"Policy\",\"enabled\":true},{\"category\":\"Security\",\"enabled\":true}]' Remediate from PowerShell Run the following commands for each subscription, using the name of the existing diagnostic setting, and add any other categories it already exports to the list: $logCategories = @() foreach ($category in 'Administrative','Alert','Policy','Security') { $logCategories += New-AzDiagnosticSettingSubscriptionLogSettingsObject - Category $category -Enabled $true } Update-AzSubscriptionDiagnosticSetting -SubscriptionId <subscription-id> -Name <diagnostic-setting-name> -Log $logCategories",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "6.1.1.2"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Diagnostic Settings",
+    "display_path": "loggingmonitoring.subscriptions.id.diagnostic_settings.id",
+    "path": "loggingmonitoring.subscriptions.id.diagnostic_settings.id",
+    "conditions": [
+        "and",
+        [
+            "loggingmonitoring.subscriptions.id.diagnostic_settings.id.captures_required_categories",
+            "false",
+            ""
+        ]
+    ],
+    "key": "logging-monitoring-diagnostic-setting-missing-categories"
+}

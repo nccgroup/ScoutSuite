@@ -1,0 +1,27 @@
+{
+    "description": "Key Vault Managed HSM Purge Protection Disabled",
+    "rationale": "With purge protection disabled, a Managed HSM Contributor can delete and immediately purge the HSM, and a Managed HSM Crypto Officer can do the same to its keys. Unless a full HSM backup and its security domain are held, the key material is destroyed and all data encrypted with it becomes permanently unreadable, whether by mistake or sabotage.",
+    "remediation": "Note: Enabling purge protection requires Azure Resource Manager write access to the Managed HSM, such as the Managed HSM Contributor role, and cannot be reversed. Remediate from Azure CLI For each Managed HSM requiring remediation, run the following command to enable purge protection: az keyvault update-hsm --resource-group <resource-group> --hsm-name <hsm-name> -- enable-purge-protection true Remediate from PowerShell For each Managed HSM requiring remediation, run the following command to enable purge protection: Update-AzKeyVaultManagedHsm -ResourceGroupName <resource-group> -Name <hsm-name> - EnablePurgeProtection",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.3.1.4"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Managed HSMs",
+    "display_path": "keyvault.subscriptions.id.managed_hsms.id",
+    "path": "keyvault.subscriptions.id.managed_hsms.id",
+    "conditions": [
+        "and",
+        [
+            "keyvault.subscriptions.id.managed_hsms.id.purge_protection_enabled",
+            "false",
+            ""
+        ]
+    ],
+    "key": "keyvault-managed-hsm-purge-protection-disabled"
+}

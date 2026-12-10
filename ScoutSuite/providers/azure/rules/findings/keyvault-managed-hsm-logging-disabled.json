@@ -1,0 +1,27 @@
+{
+    "description": "Key Vault Managed HSM Diagnostic Logging Disabled",
+    "rationale": "Without a diagnostic setting, the HSM's key operations, local role assignment changes, and security domain downloads leave no retained record. Misuse of a key, an over- broad role assignment, or a security domain export by an insider then cannot be detected or attributed, for the keys that protect an estate's most sensitive data.",
+    "remediation": "Remediate from Azure Portal 1. Go to Managed HSM Pools. 2. Click the name of a Managed HSM. 3. Under Monitoring, click Diagnostic settings. 4. Click Edit setting next to a diagnostic setting, or click Add diagnostic setting and enter a Diagnostic setting name. 5. Under Category groups, check audit. 6. Under Destination details, select at least one destination. 7. Click Save. 8. Repeat steps 1-7 for each Managed HSM requiring remediation. Remediate from Azure CLI For each Managed HSM requiring remediation, run the following command: az monitor diagnostic-settings create --name <diagnostic-setting-name> --resource <managed-hsm-resource-id> --workspace <log-analytics-workspace-resource-id> --logs '[{\"category\":\"AuditEvent\",\"enabled\":true}]' \u2022 To update an existing setting, use its name and supply all of its existing destinations, log categories, and metrics (--metrics) again, because the command replaces the whole setting. \u2022 For a storage account or event hub destination, replace --workspace with -- storage-account <storage-account-resource-id> or --event-hub <event-hub-name> --event-hub-rule <event-hub-authorization- rule-id>. Remediate from PowerShell For each Managed HSM requiring remediation, run the following commands: $logSettings = New-AzDiagnosticSettingLogSettingsObject -Enabled $true -Category AuditEvent New-AzDiagnosticSetting -Name <diagnostic-setting-name> -ResourceId <managed-hsm- resource-id> -WorkspaceId <log-analytics-workspace-resource-id> -Log $logSettings \u2022 To update an existing setting, use its name and supply all of its existing destinations, log categories, and metrics (-Metric) again, because the command replaces the whole setting. \u2022 For a storage account or event hub destination, replace -WorkspaceId with - StorageAccountId <storage-account-resource-id> or - EventHubName <event-hub-name> -EventHubAuthorizationRuleId <event-hub-authorization-rule-id>.",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.3.1.2"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Managed HSMs",
+    "display_path": "keyvault.subscriptions.id.managed_hsms.id",
+    "path": "keyvault.subscriptions.id.managed_hsms.id",
+    "conditions": [
+        "and",
+        [
+            "keyvault.subscriptions.id.managed_hsms.id.diagnostic_logging_enabled",
+            "false",
+            ""
+        ]
+    ],
+    "key": "keyvault-managed-hsm-logging-disabled"
+}

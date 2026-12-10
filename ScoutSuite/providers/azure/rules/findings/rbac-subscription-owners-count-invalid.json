@@ -1,0 +1,27 @@
+{
+    "description": "Subscription Owners Count Not Between 2 and 3",
+    "rationale": "Limit the number of security principals (users, groups, service principals, and managed identities) assigned the Owner role to between 2 and 3. If groups are used, ensure their membership is tightly controlled and regularly reviewed to avoid privilege sprawl.",
+    "remediation": "Remediate from Azure Portal 1. Go to Subscriptions. 2. Click the name of a subscription. 3. Click Access Controls (IAM). 4. Click Role assignments. 5. Click Role : All. 6. Click the arrow next to All. 7. Click Owner. 8. Check the box next to members from whom the owner role should be removed. 9. Click Delete. 10. Click Yes. 11. Repeat steps 1-10 for each subscription requiring remediation. Remediate from Azure CLI Run the following command to delete role assignments by role assignment id: az role assignment delete --ids <role-assignment-ids>",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "5.7"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Custom Roles Report",
+    "display_path": "rbac.subscriptions.id.custom_roles_report.id",
+    "path": "rbac.subscriptions.id.custom_roles_report.id",
+    "conditions": [
+        "and",
+        [
+            "rbac.subscriptions.id.custom_roles_report.id.subscription_owners_compliant",
+            "false",
+            ""
+        ]
+    ],
+    "key": "rbac-subscription-owners-count-invalid"
+}

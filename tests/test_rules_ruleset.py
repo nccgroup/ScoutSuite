@@ -105,3 +105,61 @@ class TestScoutRulesRuleset(unittest.TestCase):
 
     def test_search_ruleset(self):
         test201 = Ruleset(cloud_provider='aws').search_ruleset('test', no_prompt=True)
+
+    def test_cis_rulesets_integrity(self):
+        """
+        Validate that all CIS benchmark rulesets have valid structure,
+        descriptions, and referenced findings.
+        """
+        import json
+        import re
+        from ScoutSuite.core.processingengine import ProcessingEngine
+        base_dir = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+        providers_dir = os.path.join(base_dir, 'ScoutSuite', 'providers')
+
+        for provider in ['aws', 'azure', 'gcp']:
+            rulesets_dir = os.path.join(providers_dir, provider, 'rules', 'rulesets')
+            findings_dir = os.path.join(providers_dir, provider, 'rules', 'findings')
+            if not os.path.isdir(rulesets_dir):
+                continue
+
+            cis_files = [f for f in os.listdir(rulesets_dir) if f.startswith('cis') and f.endswith('.json')]
+            for cis_filename in cis_files:
+                cis_filepath = os.path.join(rulesets_dir, cis_filename)
+                with open(cis_filepath, 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+
+                self.assertIn('about', data, f"{cis_filename} in {provider} is missing 'about' field")
+                self.assertIn('rules', data, f"{cis_filename} in {provider} is missing 'rules' dictionary")
+                self.assertGreater(len(data['rules']), 0, f"{cis_filename} in {provider} contains no rules")
+
+                for rule_file, rule_configs in data['rules'].items():
+                    finding_path = os.path.join(findings_dir, rule_file)
+                    self.assertTrue(
+                        os.path.isfile(finding_path),
+                        f"Finding {rule_file} referenced in {cis_filename} does not exist at {finding_path}"
+                    )
+                    self.assertIsInstance(rule_configs, list)
+                    with open(finding_path, 'r', encoding='utf-8') as ff:
+                        finding_content = ff.read()
+                    args_in_finding = set(re.findall(r'_ARG_([a-zA-Z0-9]+)_', finding_content))
+
+                    for config in rule_configs:
+                        self.assertIn('level', config, f"Rule {rule_file} in {cis_filename} missing 'level'")
+                        if args_in_finding and config.get('enabled', True):
+                            provided_args = config.get('args', [])
+                            self.assertGreaterEqual(
+                                len(provided_args),
+                                len(args_in_finding),
+                                f"Rule {rule_file} in {cis_filename} ({provider}) is missing required arguments: expects {len(args_in_finding)}, got {len(provided_args)}"
+                            )
+
+                rs = Ruleset(cloud_provider=provider, filename=cis_filename)
+                pe = ProcessingEngine(rs)
+                keys = [r.key for path_rules in pe.rules.values() for r in path_rules]
+                self.assertEqual(
+                    len(keys),
+                    len(set(keys)),
+                    f"{cis_filename} ({provider}) has duplicate rule keys that overwrite each other"
+                )
+

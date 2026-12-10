@@ -1,5 +1,6 @@
 from ScoutSuite.providers.utils import run_concurrently
 from ScoutSuite.core.console import print_exception
+from ScoutSuite.providers.azure.utils import arm_get_paginated
 from ScoutSuite.utils import get_user_agent
 from azure.mgmt.monitor import MonitorManagementClient
 
@@ -32,10 +33,19 @@ class LoggingMonitoringFacade:
             diagnostic_settings = await run_concurrently(
                 lambda: client.subscription_diagnostic_settings.list(subscription_id).value
             )
-            return diagnostic_settings
+            if diagnostic_settings:
+                return diagnostic_settings
         except Exception as e:
             print_exception(f'Failed to retrieve subscription diagnostic settings: {e}')
+
+        # Fallback to ARM REST 2021-05-01-preview
+        items, err = await arm_get_paginated(
+            self.credentials,
+            f'/subscriptions/{subscription_id}/providers/Microsoft.Insights/diagnosticSettings?api-version=2021-05-01-preview',
+        )
+        if err:
             return []
+        return items
 
     async def get_diagnostic_settings(self, subscription_id: str, resource_id: str):
         try:
@@ -43,7 +53,7 @@ class LoggingMonitoringFacade:
             diagnostic_settings = await run_concurrently(
                 lambda: client.diagnostic_settings.list(resource_id).value
             )
-            return diagnostic_settings
+            return diagnostic_settings or []
         except Exception as e:
             print_exception(f'Failed to retrieve resource diagnostic settings: {e}')
             return []
@@ -58,3 +68,23 @@ class LoggingMonitoringFacade:
         except Exception as e:
             print_exception(f'Failed to retrieve activity log alerts: {e}')
             return []
+
+    async def get_app_insights(self, subscription_id: str):
+        """Retrieve Application Insights components in a subscription (CIS 6.1.3.1)."""
+        items, err = await arm_get_paginated(
+            self.credentials,
+            f'/subscriptions/{subscription_id}/providers/Microsoft.Insights/components?api-version=2020-02-02',
+        )
+        if err:
+            return [], err
+        return items, None
+
+    async def get_log_analytics_workspaces(self, subscription_id: str):
+        """Retrieve Log Analytics workspaces in a subscription (CIS 6.1.6)."""
+        items, err = await arm_get_paginated(
+            self.credentials,
+            f'/subscriptions/{subscription_id}/providers/Microsoft.OperationalInsights/workspaces?api-version=2022-10-01',
+        )
+        if err:
+            return [], err
+        return items, None

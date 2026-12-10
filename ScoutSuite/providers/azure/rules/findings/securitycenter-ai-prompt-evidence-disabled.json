@@ -1,0 +1,32 @@
+{
+    "description": "Defender for AI Suspicious Prompt Evidence Disabled",
+    "rationale": "With the component off, Defender for Cloud still detects AI threats but masks prompt and response content in alerts, so analysts cannot see what was sent to the model or what it returned. A jailbreak or data-leakage alert then cannot be confirmed or scoped from its evidence, delaying response and obscuring what data was disclosed.",
+    "remediation": "Note: These steps require the Owner or Contributor role on each subscription. The Azure CLI and PowerShell commands set the plan to Standard, which turns it on where it is off. Remediate from Azure Portal 1. Navigate to Microsoft Defender for Cloud > Environment settings. 2. Click the name of a subscription. 3. On the Defender plans page, locate AI services and click Settings. 4. Set Enable user prompt evidence to On. 5. Click Continue. 6. Click Save. 7. Repeat steps 1-6 for each subscription. Remediate from Azure CLI Run the following command for each subscription. For each other extension the Audit listed, repeat --extensions with its name, current isEnabled value, and any additionalExtensionProperties so the update leaves it unchanged. az security pricing create -n 'AI' --tier 'Standard' --subscription <subscription- id> --extensions name=AIPromptEvidence isEnabled=True Remediate from PowerShell Run the following commands for each subscription. They set AIPromptEvidence to True, adding it if absent, and resubmit the plan's other extensions unchanged. Set-AzContext -Subscription <subscription-id> $extensions = @(((Get-AzSecurityPricing -Name 'AI').Extensions | ConvertFrom-Json) | Select-Object name, isEnabled, additionalExtensionProperties) $row = $extensions | Where-Object { $_.name -eq 'AIPromptEvidence' } if ($row) { $row.isEnabled = 'True' } else { $extensions += [pscustomobject]@{ name = 'AIPromptEvidence'; isEnabled = 'True'; additionalExtensionProperties = $null } } Set-AzSecurityPricing -Name 'AI' -PricingTier 'Standard' -Extension (ConvertTo-Json -InputObject $extensions -Compress -Depth 5)",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.1.10.2"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Pricings",
+    "display_path": "securitycenter.subscriptions.id.pricings.id",
+    "path": "securitycenter.subscriptions.id.pricings.id",
+    "conditions": [
+        "and",
+        [
+            "securitycenter.subscriptions.id.pricings.id.name",
+            "equal",
+            "AI"
+        ],
+        [
+            "securitycenter.subscriptions.id.pricings.id.ai_prompt_evidence_enabled",
+            "false",
+            ""
+        ]
+    ],
+    "key": "securitycenter-ai-prompt-evidence-disabled"
+}

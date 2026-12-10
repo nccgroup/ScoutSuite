@@ -1,6 +1,13 @@
 {
     "description": "Instance Storage Not Encrypted",
     "rationale": "Data-at-rest should be encrypted.",
+    "compliance": [
+        {
+            "name": "CIS Amazon Web Services Foundations",
+            "reference": "3.2.1",
+            "version": "7.1.0"
+        }
+    ],
     "references": [
         "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html"
     ],

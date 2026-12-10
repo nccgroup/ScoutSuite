@@ -1,0 +1,32 @@
+{
+    "description": "Per-User MFA Not Enabled or Enforced for All Users",
+    "rationale": "Multifactor authentication requires an individual to present a minimum of two separate forms of authentication before access is granted. Multifactor authentication provides additional assurance that the individual attempting to gain access is who they claim to be. With multifactor authentication, an attacker would need to compromise at least two different authentication mechanisms, increasing the difficulty of compromise and thus reducing the risk.",
+    "remediation": "Note: These steps require at least the Authentication Policy Administrator role. Remediate from Azure Portal 1. Go to Microsoft Entra ID. 2. Under Manage, click Users. 3. Click Per-user MFA from the top menu. 4. Click the box next to a user with Status Disabled. 5. Click Enable MFA. 6. Click Enable. 7. Repeat steps 4-6 for each user requiring remediation. Other options within Azure Portal \u2022 https://learn.microsoft.com/en-us/entra/identity/authentication/tutorial-enable- azure-mfa \u2022 https://learn.microsoft.com/en-us/entra/identity/authentication/howto-mfa- mfasettings \u2022 https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-old- require-mfa-admin \u2022 https://learn.microsoft.com/en-us/entra/identity/authentication/howto-mfa- getstarted#enable-multi-factor-authentication-with-conditional-access Remediate from PowerShell Run the following commands, repeating the second command for each user whose status is disabled: Connect-MgGraph -Scopes \"Policy.ReadWrite.AuthenticationMethod\" Invoke-MgGraphRequest -Method PATCH -Uri \"/beta/users/<user-principal- name>/authentication/requirements\" -Body '{\"perUserMfaState\":\"enabled\"}' - ContentType \"application/json\"",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "5.1.3"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Policies",
+    "display_path": "aad.policies.id",
+    "path": "aad.policies.id",
+    "conditions": [
+        "and",
+        [
+            "aad.policies.id.per_user_mfa_status",
+            "equal",
+            "ok"
+        ],
+        [
+            "aad.policies.id.per_user_mfa_all_compliant",
+            "false",
+            ""
+        ]
+    ],
+    "key": "aad-per-user-mfa-disabled"
+}

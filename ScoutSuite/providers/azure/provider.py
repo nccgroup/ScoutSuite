@@ -104,5 +104,13 @@ class AzureProvider(BaseProvider):
                                                                                                                'role_id': role_id})
                                 self.services['rbac']['subscriptions'][subscription]['roles'][role_id]['assignments']['service_principals'].append(service_principal)
                                 self.services['rbac']['subscriptions'][subscription]['roles'][role_id]['assignments_count'] += 1
+            if 'aad' in self.service_list:
+                for sp in self.services['aad']['service_principals'].values():
+                    has_roles = len(sp.get('roles') or []) > 0
+                    has_secrets = len(sp.get('password_credentials') or []) > 0
+                    is_managed_identity = (sp.get('service_principal_type') or '').lower() == 'managedidentity'
+                    sp['has_role_assignments'] = has_roles
+                    sp['has_password_credentials'] = has_secrets
+                    sp['role_holding_with_client_secret'] = bool(has_roles and has_secrets and not is_managed_identity)
         except Exception as e:
             print_exception('Unable to match RBAC roles and principals: {}'.format(e))

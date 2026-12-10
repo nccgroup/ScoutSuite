@@ -1,0 +1,27 @@
+{
+    "description": "Azure Bastion Host Has Shareable Link Enabled",
+    "rationale": "A shareable link exposes a virtual machine's RDP or SSH sign-in to anyone who obtains the URL, with no Microsoft Entra ID authentication, Conditional Access, or Azure role assignment in front of it. A leaked or forwarded link leaves only the virtual machine's local credentials between an attacker and an interactive session until the link expires or is deleted.",
+    "remediation": "Remediate from Azure Portal 1. Go to Bastions. 2. Click the name of a Standard or Premium Bastion host. 3. Click Configuration. 4. Clear the Shareable Link check box. 5. Click Apply. 6. Repeat steps 1-5 for each Bastion host requiring remediation. Remediate from Azure CLI For each Bastion host requiring remediation, run the following command to disable Shareable Link: az network bastion update --resource-group <resource-group> --name <bastion-host> - -shareable-link false Remediate from PowerShell For each Bastion host requiring remediation, run the following commands to disable Shareable Link: $bastion = Get-AzBastion -ResourceGroupName <resource-group> -Name <bastion-host> Set-AzBastion -InputObject $bastion -EnableShareableLink $false -Force",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.4.2"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Bastion Hosts",
+    "display_path": "network.subscriptions.id.bastion_hosts.id",
+    "path": "network.subscriptions.id.bastion_hosts.id",
+    "conditions": [
+        "and",
+        [
+            "network.subscriptions.id.bastion_hosts.id.shareable_link_non_compliant",
+            "true",
+            ""
+        ]
+    ],
+    "key": "network-bastion-shareable-link-enabled"
+}

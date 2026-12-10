@@ -1,0 +1,27 @@
+{
+    "description": "Storage Account Allows Blob Anonymous Access",
+    "rationale": "With anonymous access allowed on the account, any user who can change a container's access level can expose that container publicly. Anyone can then read its blobs without credentials, and a container set to the Container level can also be listed, so its contents can be enumerated and copied with no identity attached to the requests.",
+    "remediation": "Remediate from Azure Portal 1. Go to Storage accounts. 2. Click on a storage account. 3. Under Settings, click Configuration. 4. Set Allow Blob anonymous access to Disabled. 5. Click Save. 6. Repeat steps 1-5 for each storage account requiring remediation. Remediate from Azure CLI For each storage account requiring remediation, run the following command: az storage account update --resource-group <resource-group> --name <storage- account> --allow-blob-public-access false Remediate from PowerShell For each storage account requiring remediation, run the following command: Set-AzStorageAccount -ResourceGroupName <resource-group> -Name <storage-account> - AllowBlobPublicAccess $false",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "9.2.5"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Storage Accounts",
+    "display_path": "storageaccounts.subscriptions.id.storage_accounts.id",
+    "path": "storageaccounts.subscriptions.id.storage_accounts.id",
+    "conditions": [
+        "and",
+        [
+            "storageaccounts.subscriptions.id.storage_accounts.id.blob_anonymous_access_allowed",
+            "true",
+            ""
+        ]
+    ],
+    "key": "storageaccount-blob-anonymous-access-allowed"
+}

@@ -32,6 +32,12 @@ class SecurityGroups(AzureResources):
         network_security_group_dict['additional_properties'] = network_security_group.additional_properties
 
         network_security_group_dict['security_rules'] = self._parse_security_rules(network_security_group)
+        network_security_group_dict['has_workload_association'] = bool(
+            network_security_group.subnets or network_security_group.network_interfaces
+        )
+        network_security_group_dict['overrides_default_virtual_network_allow'] = (
+            self._overrides_default_virtual_network_allow(network_security_group_dict['security_rules'])
+        )
 
         network_security_group_dict['subnets'] = {}
         if network_security_group.subnets:
@@ -97,8 +103,28 @@ class SecurityGroups(AzureResources):
 
         return security_rule_dict['id'], security_rule_dict
 
+    def _overrides_default_virtual_network_allow(self, security_rules):
+        any_addrs = {'*', '0.0.0.0/0', 'any'}
+        any_ports = {'*', '0-65535'}
+        for rule in security_rules.values():
+            if rule.get('default'):
+                continue
+            if rule.get('allow') is not False:
+                continue
+            if (rule.get('direction') or '').lower() != 'inbound':
+                continue
+            if (rule.get('protocol') or '') != '*':
+                continue
+            srcs = {str(s).lower() for s in (rule.get('source_address_prefixes') or [])}
+            dsts = {str(d).lower() for d in (rule.get('destination_address_prefixes') or [])}
+            sports = {str(p).lower() for p in (rule.get('source_port_ranges') or [])}
+            dports = {str(p).lower() for p in (rule.get('destination_port_ranges') or [])}
+            if (srcs & any_addrs) and (dsts & any_addrs) and (sports & any_ports) and (dports & any_ports):
+                return True
+        return False
+
     def _merge_prefixes_or_ports(self, port_range, port_ranges):
-        port_ranges = port_ranges if port_ranges else []
+        port_ranges = list(port_ranges) if port_ranges else []
         if port_range:
             port_ranges.append(port_range)
         return port_ranges

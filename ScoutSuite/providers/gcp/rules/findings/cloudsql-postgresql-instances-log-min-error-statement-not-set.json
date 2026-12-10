@@ -7,6 +7,11 @@
             "name": "CIS Google Cloud Platform Foundations",
             "version": "1.1.0",
             "reference": "6.2.5"
+        },
+        {
+            "name": "CIS Google Cloud Platform Foundations",
+            "reference": "6.2.6",
+            "version": "5.0.0"
         }
     ],
     "references": [
@@ -16,11 +21,29 @@
     "dashboard_name": "Instances",
     "path": "cloudsql.projects.id.instances.id",
     "conditions": [
-        "or",
+        "and",
         [
-            "cloudsql.projects.id.instances.id.log_min_error_statement",
-            "empty",
-            ""
+            "cloudsql.projects.id.instances.id.database_version",
+            "match",
+            "POSTGRES.*"
+        ],
+        [
+            "or",
+            [
+                "cloudsql.projects.id.instances.id.log_min_error_statement",
+                "null",
+                ""
+            ],
+            [
+                "cloudsql.projects.id.instances.id.log_min_error_statement",
+                "false",
+                ""
+            ],
+            [
+                "cloudsql.projects.id.instances.id.log_min_error_statement",
+                "empty",
+                ""
+            ]
         ]
     ],
     "id_suffix": "log_min_error_statement"

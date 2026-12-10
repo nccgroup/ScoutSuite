@@ -1,0 +1,32 @@
+{
+    "description": "User Access Administrator Role Assigned at Root Scope",
+    "rationale": "The User Access Administrator role provides extensive access control privileges. Unnecessary assignments heighten the risk of privilege escalation and unauthorized access. Removing the role immediately after use minimizes security exposure.",
+    "remediation": "Note: A User Access Administrator assignment at the / scope cannot be removed on the Access control (IAM) page; removing it requires elevated access. Remediate from Azure Portal 1. From Azure Home select the Portal Menu. 2. Select Subscriptions. 3. Select a subscription. 4. Select Access control (IAM). 5. In the horizontal menu select Roles. 6. Search for User Access Administrator. 7. In the Details column select View. 8. In the horizontal menu select Assignments. 9. Select the user you wish to remove. 10. Select Remove. Remediate from Azure CLI Run the following command for each user to remove: az role assignment delete --assignee <user-principal-name> --role \"User Access Administrator\" --scope \"/\" Remediate from PowerShell Run the following command for each user to remove: Remove-AzRoleAssignment -SignInName <user-principal-name> -RoleDefinitionName 'User Access Administrator' -Scope '/'",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "5.3.3"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Custom Roles Report",
+    "display_path": "rbac.subscriptions.id.custom_roles_report.id",
+    "path": "rbac.subscriptions.id.custom_roles_report.id",
+    "conditions": [
+        "and",
+        [
+            "rbac.subscriptions.id.custom_roles_report.id.root_user_access_admin_status",
+            "equal",
+            "ok"
+        ],
+        [
+            "rbac.subscriptions.id.custom_roles_report.id.root_user_access_admin_exists",
+            "true",
+            ""
+        ]
+    ],
+    "key": "rbac-root-user-access-administrator-assigned"
+}

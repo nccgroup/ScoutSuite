@@ -1,6 +1,13 @@
 {
     "description": "Bucket without Default Encryption Enabled",
     "rationale": "Amazon S3 default encryption provides a way to set the default encryption behavior for an S3 bucket. This will ensure data-at-rest is encrypted",
+    "compliance": [
+        {
+            "name": "CIS Amazon Web Services Foundations",
+            "reference": "3.1.5",
+            "version": "7.1.0"
+        }
+    ],
     "references": [
         "https://docs.aws.amazon.com/AmazonS3/latest/dev/security-best-practices.html",
         "https://docs.aws.amazon.com/AmazonS3/latest/dev/bucket-encryption.html"

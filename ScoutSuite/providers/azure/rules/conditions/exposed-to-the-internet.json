@@ -5,8 +5,7 @@
       ["network.subscriptions.id.security_groups.id.security_rules.id.direction", "equal", "Inbound"],
       [
           "or",
-          ["network.subscriptions.id.security_groups.id.security_rules.id.source_address_prefixes", "containAtLeastOneOf", "*"],
-          ["network.subscriptions.id.security_groups.id.security_rules.id.source_address_prefixes", "containAtLeastOneOf", "Internet"]
+          ["network.subscriptions.id.security_groups.id.security_rules.id.source_address_prefixes", "containAtLeastOneOf", ["*", "0.0.0.0", "0.0.0.0/0", "::/0", "Internet", "internet", "Any", "any"]]
       ]
     ]
 }

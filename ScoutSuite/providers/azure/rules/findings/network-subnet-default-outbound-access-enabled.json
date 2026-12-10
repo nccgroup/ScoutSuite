@@ -1,0 +1,27 @@
+{
+    "description": "Virtual Network Subnet Default Outbound Access Not Disabled",
+    "rationale": "Default outbound access gives a virtual machine an internet egress path nobody configured, through a Microsoft-owned public IP address that can change without notice. A compromised workload can use that path for data exfiltration or command- and-control traffic that leaves from an address the organization does not own and passes through no egress firewall or NAT gateway it controls.",
+    "remediation": "Complete the prerequisites in the Description before remediating. Remediate from Azure Portal 1. Go to Virtual networks. 2. Click the name of a virtual network. 3. Under Settings, click Subnets. 4. Click the name of a subnet requiring remediation. 5. Set Default outbound access to Disabled. 6. Click Save. 7. Repeat steps 1-6 for each virtual network and subnet requiring remediation. Remediate from Azure CLI For each subnet requiring remediation, run the following command to make it private: az network vnet subnet update --resource-group <resource-group> --vnet-name <virtual-network> --name <subnet> --default-outbound false Remediate from PowerShell For each subnet requiring remediation, run the following commands to make it private: $vnet = Get-AzVirtualNetwork -ResourceGroupName <resource-group> -Name <virtual- network> ($vnet.Subnets | Where-Object { $_.Name -eq '<subnet>' }).DefaultOutboundAccess = $false $vnet | Set-AzVirtualNetwork",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "7.11"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Virtual Networks",
+    "display_path": "network.subscriptions.id.virtual_networks.id",
+    "path": "network.subscriptions.id.virtual_networks.id.subnets.id",
+    "conditions": [
+        "and",
+        [
+            "network.subscriptions.id.virtual_networks.id.subnets.id.default_outbound_access_non_compliant",
+            "true",
+            ""
+        ]
+    ],
+    "key": "network-subnet-default-outbound-access-enabled"
+}

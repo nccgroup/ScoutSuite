@@ -1,0 +1,32 @@
+{
+    "description": "Key Vault Certificate Validity Period Exceeds 12 Months",
+    "rationale": "Limiting certificate validity reduces the risk of misuse if compromised and helps ensure timely renewal, improving security and reliability.",
+    "remediation": "Requisite Permissions - read section overview! RBAC Role = Key Vault Certificates Officer Access policy permissions = Certificates: List, Get, Update Remediate from Azure Portal 1. Go to Key vaults. 2. Click the name of a key vault. 3. Under Objects, click Certificates. 4. Click the name of a certificate. 5. Click Issuance Policy. 6. Set Validity Period (in months) to an integer between 1 and 12, inclusive. 7. Click Save. 8. Repeat steps 1-7 for each key vault and certificate requiring remediation. Remediate from PowerShell For each certificate requiring remediation, run the following command to set ValidityInMonths to an integer between 1 and 12, inclusive: Set-AzKeyVaultCertificatePolicy -VaultName $vault.VaultName -Name <certificate- name> -ValidityInMonths <validity-in-months>",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "8.3.6"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Vaults",
+    "display_path": "keyvault.subscriptions.id.vaults.id",
+    "path": "keyvault.subscriptions.id.vaults.id",
+    "conditions": [
+        "and",
+        [
+            "keyvault.subscriptions.id.vaults.id.dataplane_status",
+            "equal",
+            "ok"
+        ],
+        [
+            "keyvault.subscriptions.id.vaults.id.certificates_exceeding_12_months",
+            "true",
+            ""
+        ]
+    ],
+    "key": "keyvault-certificate-validity-exceeds-12-months"
+}

@@ -17,6 +17,11 @@
             "name": "CIS Amazon Web Services Foundations",
             "version": "1.2.0",
             "reference": "2.3"
+        },
+        {
+            "name": "CIS Amazon Web Services Foundations",
+            "reference": "3.1.4",
+            "version": "7.1.0"
         }
     ],
     "dashboard_name": "Bucket Policy Statements",

@@ -1,0 +1,27 @@
+{
+    "description": "Application Gateway SSL Policy Below TLSv1_3",
+    "rationale": "With TLS 1.2 enabled, the gateway's policy can permit cipher suites without forward secrecy, and TLS 1.2 handshakes send the server certificate unencrypted. If the certificate's private key is later exposed, traffic recorded under those suites can be decrypted. NIST SP 800-52 Revision 2 permits disabling TLS 1.2 on servers that support TLS 1.3 when interoperability does not require it.",
+    "remediation": "Note: The PowerShell method updates the gateway and its SSL profiles in one operation, which avoids a failed update when an SSL profile still carries a legacy policy. Remediate from Azure Portal 1. Navigate to Application gateways. 2. Click the name of an application gateway. 3. Under Settings, click Listeners. 4. Under SSL Policy, next to the Selected SSL Policy name, click change. 5. Select CustomV2. 6. Select TLSv1_3 for Min protocol version. 7. Click Save. 8. Under Settings, click SSL settings. 9. Click the name of an SSL profile. 10. Click the SSL Policy tab. 11. If Enable listener-specific SSL Policy is checked, select CustomV2. 12. Select TLSv1_3 for Min protocol version. 13. Click Save. 14. Repeat steps 9-13 for each SSL profile. 15. Repeat steps 1-14 for each application gateway requiring remediation. Remediate from Azure CLI For each application gateway requiring remediation, set the gateway SSL policy: az network application-gateway ssl-policy set --resource-group <resource-group> -- gateway-name <application-gateway> --policy-type CustomV2 --min-protocol-version TLSv1_3 For each SSL profile with a listener-specific SSL policy, set its policy: az network application-gateway ssl-profile update --resource-group <resource-group> --gateway-name <application-gateway> --name <ssl-profile> --policy-type CustomV2 -- min-protocol-version TLSv1_3  Remediate from PowerShell For each application gateway requiring remediation, update the gateway and SSL profile policies: $gw = Get-AzApplicationGateway -ResourceGroupName \"<resource-group>\" -Name \"<application-gateway>\" Set-AzApplicationGatewaySslPolicy -ApplicationGateway $gw -PolicyType CustomV2 - MinProtocolVersion TLSv1_3 -CipherSuite @() foreach ($p in $gw.SslProfiles | Where-Object { $_.SslPolicy }) { Set-AzApplicationGatewaySslProfilePolicy -SslProfile $p -PolicyType CustomV2 - MinProtocolVersion TLSv1_3 -CipherSuite @() } Set-AzApplicationGateway -ApplicationGateway $gw",
+    "compliance": [
+        {
+            "name": "CIS Microsoft Azure Foundations",
+            "version": "7.0.0",
+            "reference": "7.2.3"
+        }
+    ],
+    "references": [
+        "https://learn.microsoft.com/en-us/azure/security/benchmarks/overview"
+    ],
+    "dashboard_name": "Application Gateways",
+    "display_path": "network.subscriptions.id.application_gateways.id",
+    "path": "network.subscriptions.id.application_gateways.id",
+    "conditions": [
+        "and",
+        [
+            "network.subscriptions.id.application_gateways.id.ssl_min_protocol_v1_3",
+            "false",
+            ""
+        ]
+    ],
+    "key": "network-appgateway-tls-below-1-3"
+}

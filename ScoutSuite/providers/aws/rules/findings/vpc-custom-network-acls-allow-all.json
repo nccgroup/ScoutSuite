@@ -1,6 +1,13 @@
 {
     "description": "Network ACLs Allow All _ARG_0_ Traffic (custom)",
     "rationale": "Network ACLs are designed to provide a secondary layer of security. Adding a rule that allows all network traffic (all protocols, IPs, and _ARG_1_) prior to any deny rule defeats the purpose of network ACLs.",
+    "compliance": [
+        {
+            "name": "CIS Amazon Web Services Foundations",
+            "reference": "6.2",
+            "version": "7.1.0"
+        }
+    ],
     "dashboard_name": "Network ACLs",
     "path": "vpc.regions.id.vpcs.id.network_acls.id",
     "conditions": [
