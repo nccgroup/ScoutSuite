@@ -98,13 +98,18 @@ class ScoutSuiteArgumentParser:
                                             help="Run Scout against a Google Cloud Platform account")
 
         gcp_parser = parser.add_argument_group('Authentication modes')
+        gcp_auth_params = parser.add_argument_group('Authentication parameters')
 
         gcp_auth_modes = gcp_parser.add_mutually_exclusive_group(required=True)
 
         gcp_auth_modes.add_argument('-u',
                                     '--user-account',
                                     action='store_true',
-                                    help='Run Scout with a Google Account')
+                                    help='Run Scout with a Google Account (uses saved/gcloud credentials or OAuth)')
+
+        gcp_auth_modes.add_argument('--user-account-browser',
+                                    action='store_true',
+                                    help='Run Scout with a Google Account, authenticating interactively through a browser')
 
         gcp_auth_modes.add_argument('-s',
                                     '--service-account',
@@ -112,6 +117,29 @@ class ScoutSuiteArgumentParser:
                                     metavar="KEY_FILE",
                                     help='Run Scout with a Google Service Account with the specified '
                                          'Google Service Account Application Credentials file')
+
+        gcp_auth_params.add_argument('--user-credentials-file',
+                                     action='store',
+                                     dest='user_credentials_file',
+                                     metavar='CRED_FILE',
+                                     help='Path to a Google authorized user credentials JSON file '
+                                          '(e.g. from OAuth sign-in or gcloud ADC)')
+
+        gcp_auth_params.add_argument('--oauth-client-secrets',
+                                     action='store',
+                                     dest='oauth_client_secrets',
+                                     metavar='CLIENT_SECRETS_FILE',
+                                     help='Path to Google OAuth 2.0 Client Secrets JSON file for browser sign-in')
+
+        gcp_auth_params.add_argument('--client-id',
+                                     action='store',
+                                     dest='client_id',
+                                     help='Google OAuth 2.0 Client ID for browser sign-in')
+
+        gcp_auth_params.add_argument('--client-secret',
+                                     action='store',
+                                     dest='client_secret',
+                                     help='Google OAuth 2.0 Client Secret for browser sign-in')
 
         gcp_scope = parser.add_argument_group('Additional arguments')
 
@@ -462,6 +490,13 @@ class ScoutSuiteArgumentParser:
                 self.parser.error('You must provide --tenant when using --user-account authentication')
             if v.get('subscription_ids') and v.get('all_subscriptions'):
                 self.parser.error('--subscription-ids and --all-subscriptions are mutually exclusive options')
+
+        # GCP
+        elif v.get('provider') == 'gcp':
+            if v.get('service_account') and (v.get('user_credentials_file') or v.get('oauth_client_secrets') or v.get('client_id') or v.get('client_secret')):
+                self.parser.error('Google user account parameters cannot be used with --service-account')
+            if bool(v.get('client_id')) != bool(v.get('client_secret')):
+                self.parser.error('Both --client-id and --client-secret must be provided together')
 
         # DigitalOcean
         if v.get('provider') == 'do':

@@ -54,8 +54,11 @@ class GCPProvider(BaseProvider):
             # Service Account
             if self.credentials.is_service_account and hasattr(self.credentials, 'service_account_email'):
                 self.account_id = self.credentials.service_account_email
+            elif getattr(self.credentials, 'user_email', None):
+                self.account_id = self.credentials.user_email
+            elif getattr(self.credentials, 'account', None):
+                self.account_id = self.credentials.account
             else:
-                # TODO use username email (can't find it...)
                 self.account_id = 'user-account'
         # Project passed through the CLI
         elif self.project_id:
