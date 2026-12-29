@@ -1,0 +1,19 @@
+{
+    "description": "User Without a MFA Requirement",
+    "rationale": "A user that is not required to use multifactor authentication can log in with only a password, which gives access to everything the user can access, in this account and in the other accounts that the user is a member of. With the account based MFA, security questions alone are not MFA. Only the users whose MFA status could be read are checked: the others are not counted.",
+    "remediation": "Require MFA for the user, or for all the users of the account, in Manage > Access (IAM) > Settings > Authentication",
+    "references": [
+        "https://cloud.ibm.com/docs/iam?topic=iam-enablemfa"
+    ],
+    "dashboard_name": "Users",
+    "path": "iam.user_mfa.id",
+    "conditions": [
+        "and",
+        [
+            "iam.user_mfa.id.enforced",
+            "false",
+            ""
+        ]
+    ],
+    "id_suffix": "enforced"
+}

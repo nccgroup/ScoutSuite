@@ -1,0 +1,24 @@
+{
+    "description": "Policy Assigned Directly to a User",
+    "rationale": "Access that is assigned to individual users is hard to review and to remove when the user changes roles or leaves. IBM recommends assigning policies to access groups instead.",
+    "remediation": "Assign the access to an access group and make the user a member of the group, then delete the policy of the user",
+    "references": [
+        "https://cloud.ibm.com/docs/account?topic=account-groups"
+    ],
+    "dashboard_name": "Policies",
+    "path": "iam.policies.id",
+    "conditions": [
+        "and",
+        [
+            "iam.policies.id.type",
+            "equal",
+            "access"
+        ],
+        [
+            "iam.policies.id.subject_type",
+            "equal",
+            "user"
+        ]
+    ],
+    "id_suffix": "subject"
+}

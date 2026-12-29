@@ -1,0 +1,31 @@
+
+<!-- MFA requirement of a user whose MFA status was read -->
+<script id="services.iam.user_mfa.partial" type="text/x-handlebars-template">
+  <div id="resource-name" class="list-group-item active">
+    <h4 class="list-group-item-heading">{{name}}</h4>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Multi-factor authentication of the user</h4>
+    <div class="list-group-item-text item-margin">User: <a href="javascript:showObject('services.iam.users.{{id}}')">{{name}}</a></div>
+    <div class="list-group-item-text item-margin">MFA type: <span id="iam.user_mfa.{{@key}}.type"><samp>{{type}}</samp></span></div>
+    <div class="list-group-item-text item-margin">MFA required: <span id="iam.user_mfa.{{@key}}.enforced"><samp>{{enforced}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Required methods: <samp>{{#each required_methods}}{{this}} {{/each}}</samp></div>
+    {{#if effective_trait}}
+    <div class="list-group-item-text item-margin">Required MFA trait: <samp>{{effective_trait}}</samp></div>
+    {{/if}}
+    <div class="list-group-item-text item-margin">Security questions required (not a MFA): <samp>{{security_questions_required}}</samp></div>
+    <div class="list-group-item-text item-margin">User complies: <span id="iam.user_mfa.{{@key}}.complies"><samp>{{complies}}</samp></span></div>
+  </div>
+</script>
+
+<script>
+  Handlebars.registerPartial("services.iam.user_mfa", $("#services\\.iam\\.user_mfa\\.partial").html());
+</script>
+
+<!-- Single IAM user MFA template -->
+<script id="single_iam_user_mfa-template" type="text/x-handlebars-template">
+  {{> modal-template template='services.iam.user_mfa'}}
+</script>
+<script>
+  var single_iam_user_mfa_template = Handlebars.compile($("#single_iam_user_mfa-template").html());
+</script>

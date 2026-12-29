@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import contextlib
 import importlib.util
@@ -315,7 +316,7 @@ class TestIBMProvider(unittest.TestCase):
         self.assertEqual(provider.provider_code, 'ibm')
         self.assertEqual(provider.account_id, 'acct1')
         self.assertEqual(provider.get_report_name(), 'ibm-acct1')
-        self.assertEqual(provider.service_list, [])
+        self.assertEqual(provider.service_list, ['iam'])
 
     def test_report_name_without_account(self):
         provider = IBMProvider(credentials=IBMCredentials(FakeAuthenticator(SECRET)))
@@ -323,7 +324,8 @@ class TestIBMProvider(unittest.TestCase):
 
     def test_services_config(self):
         services = IBMServicesConfig(self.credentials)
-        self.assertEqual(vars(services), {'credentials': self.credentials})
+        # The facade (which holds the credentials) must not be an attribute, or it would be saved in the report
+        self.assertEqual(set(vars(services)), {'credentials', 'iam'})
         self.assertTrue(services._is_provider('ibm'))
         self.assertFalse(services._is_provider('aws'))
 
@@ -337,16 +339,21 @@ class TestIBMProvider(unittest.TestCase):
         for filename, rule_type in (('default.json', 'findings'), ('filters.json', 'filters')):
             with self.subTest(filename=filename):
                 ruleset = Ruleset(cloud_provider='ibm', filename=filename, rule_type=rule_type)
-                self.assertEqual(ruleset.rules, {})
+                if filename == 'default.json':
+                    self.assertEqual(len(ruleset.rules), 11)
+                    self.assertTrue(all(name.startswith('iam-') for name in ruleset.rules))
+                else:
+                    self.assertEqual(ruleset.rules, {})
 
     def test_report_is_generated_without_services(self):
         from ScoutSuite.__main__ import run
+        asyncio.set_event_loop(asyncio.new_event_loop())
         strategy = mock.MagicMock()
         strategy.authenticate.return_value = self.credentials
         with tempfile.TemporaryDirectory() as report_dir:
             with mock.patch('ScoutSuite.__main__.get_authentication_strategy', return_value=strategy):
                 code = run(provider='ibm', ibm_api_key=SECRET, report_dir=report_dir, no_browser=True,
-                           force_write=True, quiet=True)
+                           force_write=True, quiet=True, skipped_services=['iam'])
             self.assertEqual(code, 0)
             report_files = [os.path.join(root, name) for root, _, names in os.walk(report_dir) for name in names]
             self.assertTrue(any(name.endswith('.html') for name in report_files))

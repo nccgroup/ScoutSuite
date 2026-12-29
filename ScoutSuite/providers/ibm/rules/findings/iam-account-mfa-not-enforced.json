@@ -1,0 +1,26 @@
+{
+    "description": "MFA Is Not Required for the Users of the Account",
+    "rationale": "Without multifactor authentication, anybody who knows or guesses the password of a user can log in with the access of that user. The account setting is the default for all the users, and a user can be set to a different requirement.",
+    "remediation": "Require MFA for all the users of the account, at least TOTP or a higher level, in Manage > Access (IAM) > Settings > Authentication",
+    "references": [
+        "https://cloud.ibm.com/docs/iam?topic=iam-enablemfa"
+    ],
+    "dashboard_name": "Account settings",
+    "path": "iam.account_settings.mfa",
+    "conditions": [
+        "and",
+        [
+            "this",
+            "notNull",
+            ""
+        ],
+        [
+            "this",
+            "containAtLeastOneOf",
+            [
+                "NONE",
+                "NONE_NO_ROPC"
+            ]
+        ]
+    ]
+}

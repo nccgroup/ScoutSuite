@@ -1,1 +1,42 @@
-{}
+{
+  "security": {
+    "iam": {
+      "resources": {
+        "users": {
+          "cols": 2,
+          "path": "services.iam.users"
+        },
+        "user_mfa": {
+          "cols": 2,
+          "path": "services.iam.user_mfa"
+        },
+        "access_groups": {
+          "cols": 2,
+          "path": "services.iam.access_groups"
+        },
+        "policies": {
+          "cols": 2,
+          "path": "services.iam.policies"
+        },
+        "public_access_policies": {
+          "cols": 2,
+          "path": "services.iam.public_access_policies"
+        },
+        "api_keys": {
+          "cols": 2,
+          "path": "services.iam.api_keys"
+        },
+        "access_errors": {
+          "cols": 2,
+          "path": "services.iam.access_errors"
+        }
+      },
+      "summaries": {
+        "account_settings": {
+          "cols": 1,
+          "path": "services.iam.account_settings"
+        }
+      }
+    }
+  }
+}

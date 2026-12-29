@@ -1,5 +1,7 @@
 from ScoutSuite.providers.base.services import BaseServicesConfig
 from ScoutSuite.providers.ibm.authentication_strategy import IBMCredentials
+from ScoutSuite.providers.ibm.facade.base import IBMFacade
+from ScoutSuite.providers.ibm.resources.iam.base import IAM
 
 
 class IBMServicesConfig(BaseServicesConfig):
@@ -10,6 +12,12 @@ class IBMServicesConfig(BaseServicesConfig):
 
     def __init__(self, credentials: IBMCredentials = None, **kwargs):
         super().__init__(credentials)
+
+        # The facade holds the credentials: it is a local variable, not an attribute of this object, which is saved in
+        # the report. The services are dicts, and the report encoder only saves their items, not their attributes.
+        facade = IBMFacade(credentials)
+
+        self.iam = IAM(facade)
 
     def _is_provider(self, provider_name):
         return provider_name == 'ibm'

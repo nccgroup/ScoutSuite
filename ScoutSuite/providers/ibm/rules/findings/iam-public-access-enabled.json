@@ -1,0 +1,18 @@
+{
+    "description": "Public Access Is Enabled",
+    "rationale": "When public access is enabled, a policy that is assigned to the Public Access group gives access to anybody, without authentication, whether they are members of the account or not. If it is not needed, disabling it makes sure that no resource can be made public.",
+    "remediation": "Disable public access in Manage > Access (IAM) > Settings > Public access, unless resources are intended to be public",
+    "references": [
+        "https://cloud.ibm.com/docs/account?topic=account-public"
+    ],
+    "dashboard_name": "Account settings",
+    "path": "iam.account_settings.public_access_enabled",
+    "conditions": [
+        "and",
+        [
+            "this",
+            "true",
+            ""
+        ]
+    ]
+}
