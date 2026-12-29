@@ -65,6 +65,13 @@ def run_from_cli():
                    token=args.get('token'),
                    access_key=args.get('access_key'),
                    access_secret=args.get('access_secret'),
+                   # IBM Cloud
+                   ibm_api_key=args.get('ibm_api_key'),
+                   ibm_trusted_profile_id=args.get('ibm_trusted_profile_id'),
+                   ibm_trusted_profile_name=args.get('ibm_trusted_profile_name'),
+                   ibm_cr_token_file=args.get('ibm_cr_token_file'),
+                   ibm_vpc_instance=args.get('ibm_vpc_instance'),
+                   ibm_account_id=args.get('ibm_account_id'),
                    # General
                    report_name=args.get('report_name'), report_dir=args.get('report_dir'),
                    timestamp=args.get('timestamp'),
@@ -121,6 +128,13 @@ def run(provider,
         token=None,
         access_key=None,
         access_secret=None,
+        # IBM Cloud
+        ibm_api_key=None,
+        ibm_trusted_profile_id=None,
+        ibm_trusted_profile_name=None,
+        ibm_cr_token_file=None,
+        ibm_vpc_instance=False,
+        ibm_account_id=None,
         # General
         report_name=None, report_dir=None,
         timestamp=False,
@@ -183,6 +197,13 @@ async def _run(provider,
                token,
                access_key,
                access_secret,
+               # IBM Cloud
+               ibm_api_key,
+               ibm_trusted_profile_id,
+               ibm_trusted_profile_name,
+               ibm_cr_token_file,
+               ibm_vpc_instance,
+               ibm_account_id,
                # General
                report_name, report_dir,
                timestamp,
@@ -237,6 +258,14 @@ async def _run(provider,
                                                 token=token,
                                                 access_key=access_key,
                                                 access_secret=access_secret,
+
+                                                 # IBM Cloud
+                                                 ibm_api_key=ibm_api_key,
+                                                 ibm_trusted_profile_id=ibm_trusted_profile_id,
+                                                 ibm_trusted_profile_name=ibm_trusted_profile_name,
+                                                 ibm_cr_token_file=ibm_cr_token_file,
+                                                 ibm_vpc_instance=ibm_vpc_instance,
+                                                 ibm_account_id=ibm_account_id,
 
                                                  # Kubernetes
                                                  kubernetes_cluster_provider=kubernetes_cluster_provider,

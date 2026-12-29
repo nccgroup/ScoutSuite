@@ -1,5 +1,6 @@
 # Core
-python-dateutil<2.8.1,>=2.1
+# Relaxed from "<2.8.1,>=2.1": the IBM Cloud SDKs require python-dateutil>=2.9
+python-dateutil>=2.9,<3
 netaddr>=0.8.0
 sqlitedict>=1.6.0
 cherrypy>=18.1.0
@@ -70,3 +71,14 @@ kubernetes
 
 # DigitalOcean Cloud Provider
 pydo >=0.2.0
+
+# IBM Cloud Provider (requires Python >= 3.11; skipped on older interpreters)
+# Pinned to the newest mutually compatible set: ibm-cloud-sdk-core and
+# ibm-platform-services are kept below their latest releases because those
+# conflict on python-dateutil. ibm-cos-sdk is older than six months but is
+# IBM's official COS SDK.
+ibm-cloud-sdk-core==3.28.0; python_version >= '3.11'
+ibm-platform-services==0.77.1; python_version >= '3.11'
+ibm-vpc==0.36.1; python_version >= '3.11'
+keyprotect==3.0.1; python_version >= '3.11'
+ibm-cos-sdk==2.16.2; python_version >= '3.11'

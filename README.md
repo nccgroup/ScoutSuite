@@ -31,6 +31,7 @@ The following cloud providers are currently supported:
 - Oracle Cloud Infrastructure (alpha)
 - Kubernetes clusters on a cloud provider (alpha)
 - DigitalOcean Cloud (alpha)
+- IBM Cloud (alpha, requires Python 3.11 or later, see [doc/ibm-cloud.md](doc/ibm-cloud.md))
 
 ## Installation
 

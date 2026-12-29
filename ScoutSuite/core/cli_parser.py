@@ -31,6 +31,7 @@ class ScoutSuiteArgumentParser:
         self._init_oci_parser()
         self._init_kubernetes_parser()
         self._init_do_parser()
+        self._init_ibm_parser()
 
     def _init_aws_parser(self):
         parser = self.subparsers.add_parser("aws",
@@ -282,6 +283,63 @@ class ScoutSuiteArgumentParser:
                                      help='Spaces Secret Access Key')
         
 
+    def _init_ibm_parser(self):
+        ibm_parser = self.subparsers.add_parser("ibm",
+                                                parents=[self.common_providers_args_parser],
+                                                help="Run Scout against an IBM Cloud account (requires Python 3.11 or later)")
+
+        ibm_auth_modes = ibm_parser.add_argument_group('Authentication parameters',
+                                                       'By default, the API key is read from the IBMCLOUD_API_KEY '
+                                                       'environment variable.')
+        ibm_auth_modes.add_argument('--api-key',
+                                    action='store',
+                                    default=None,
+                                    dest='ibm_api_key',
+                                    help='IAM API key. Prefer the IBMCLOUD_API_KEY environment variable: command-line '
+                                         'arguments can be read by other users of the machine')
+        ibm_auth_modes.add_argument('--trusted-profile-id',
+                                    action='store',
+                                    default=None,
+                                    dest='ibm_trusted_profile_id',
+                                    help='ID of a trusted profile, to authenticate with a compute resource token')
+        ibm_auth_modes.add_argument('--trusted-profile-name',
+                                    action='store',
+                                    default=None,
+                                    dest='ibm_trusted_profile_name',
+                                    help='Name of a trusted profile, to authenticate with a compute resource token')
+        ibm_auth_modes.add_argument('--cr-token-file',
+                                    action='store',
+                                    default=None,
+                                    dest='ibm_cr_token_file',
+                                    help='File containing the compute resource token (trusted profile). Defaults to '
+                                         'the IBM Cloud SDK default location')
+        ibm_auth_modes.add_argument('--vpc-instance',
+                                    action='store_true',
+                                    dest='ibm_vpc_instance',
+                                    help='Trusted profile: get the compute resource token from the metadata service '
+                                         'of the VPC virtual server instance the tool is running on')
+
+        ibm_additional_parser = ibm_parser.add_argument_group('Additional arguments')
+        ibm_additional_parser.add_argument('--account-id',
+                                           action='store',
+                                           default=None,
+                                           dest='ibm_account_id',
+                                           help='IBM Cloud account ID, used to name the report. It is read from the '
+                                                'credentials; this option is only used if they do not carry one, and '
+                                                'the tool stops if it differs from the account of the credentials')
+        ibm_additional_parser.add_argument('-r',
+                                           '--regions',
+                                           dest='regions',
+                                           default=[],
+                                           nargs='+',
+                                           help='Name of regions to run the tool in, defaults to all')
+        ibm_additional_parser.add_argument('-xr',
+                                           '--exclude-regions',
+                                           dest='excluded_regions',
+                                           default=[],
+                                           nargs='+',
+                                           help='Name of regions to excluded from execution')
+
     def _init_kubernetes_parser(self):
         kubernetes_parser = self.subparsers.add_parser("kubernetes",
                                                        parents=[self.common_providers_args_parser],
@@ -478,5 +536,19 @@ class ScoutSuiteArgumentParser:
             # only use subscription_id if kubernetes_cluster_provider is 'aks'
             if cluster_provider != 'aks' and v.get('kubernetes_azure_subscription_id'):
                 self.parser.error('--subscription-id is only used when analyzing AKS clusters')
+
+        # IBM Cloud
+        elif v.get('provider') == 'ibm':
+            use_trusted_profile = v.get('ibm_trusted_profile_id') or v.get('ibm_trusted_profile_name')
+            if use_trusted_profile and v.get('ibm_api_key'):
+                self.parser.error('--api-key cannot be used together with --trusted-profile-id or '
+                                  '--trusted-profile-name')
+            if v.get('ibm_trusted_profile_id') and v.get('ibm_trusted_profile_name'):
+                self.parser.error('--trusted-profile-id and --trusted-profile-name are mutually exclusive options')
+            if (v.get('ibm_cr_token_file') or v.get('ibm_vpc_instance')) and not use_trusted_profile:
+                self.parser.error('--cr-token-file and --vpc-instance require --trusted-profile-id or '
+                                  '--trusted-profile-name')
+            if v.get('ibm_cr_token_file') and v.get('ibm_vpc_instance'):
+                self.parser.error('--cr-token-file and --vpc-instance are mutually exclusive options')
 
         return args
