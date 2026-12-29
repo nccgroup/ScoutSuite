@@ -136,7 +136,10 @@ Confirmed on a real test account:
 - the pagination of the policies,
 - the listing of the API keys with `scope=account`,
 - the MFA status of each user, with the Administrator role on IAM Identity,
-- the `iam_id` filter of the policies (confirmed for a user).
+- the `iam_id` filter of the policies, for a user and for a service ID,
+- the lookup of the access groups of the identity that runs Scout, with static membership,
+- the coverage check of the policies of the identity that runs Scout, with narrow roles (the policies are flagged as
+  possibly incomplete) and with full access given through an access group.
 
 **Not confirmed yet:**
 
@@ -144,8 +147,8 @@ Confirmed on a real test account:
 - the policies that are limited by tags or by conditions,
 - the account based MFA,
 - the login with a trusted profile (and its IAM ID, which Scout Suite reads from the token),
-- the lookup of the access groups of the identity that runs Scout (the `iam_id` and `membership_type` of the access
-  groups), and the whole coverage check.
+- the membership of the identity that runs Scout in access groups through dynamic rules (the lookup uses
+  `membership_type=all`, which was only confirmed for static membership).
 
 ## IAM service
 
