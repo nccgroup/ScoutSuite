@@ -3,6 +3,8 @@ from ScoutSuite.providers.ibm.resources.base import IBMCompositeResources
 from ScoutSuite.providers.ibm.resources.iam.access_groups import AccessGroups
 from ScoutSuite.providers.ibm.resources.iam.account_settings import AccountSettings
 from ScoutSuite.providers.ibm.resources.iam.api_keys import ApiKeys
+from ScoutSuite.providers.ibm.resources.iam.identity_access import REQUIRED_SERVICE_TYPES, \
+    get_service_types_without_access
 from ScoutSuite.providers.ibm.resources.iam.policies import Policies, PublicAccessPolicies, get_policy_name
 from ScoutSuite.providers.ibm.resources.iam.users import Users
 
@@ -21,7 +23,9 @@ ACCESS_ERROR_DETAILS = {
     'access_group_members': ('Access group members', 'The members of the access groups',
                              'Viewer role on the IAM Access Groups Service'),
     'policies': ('Policies', 'The IAM policies of the account',
-                 'Viewer role on the IAM Access Management service'),
+                 'Viewer role on the IAM Access Management service, and on All Account Management services and All '
+                 'Identity and Access enabled services (the API only returns the policies of the services that the '
+                 'identity can view)'),
     'public_access_policies': ('Public Access policies', 'The policies of the Public Access group',
                                'Viewer role on the IAM Access Management service'),
     'user_api_keys': ('API keys of the users', 'The API keys of the users',
@@ -32,6 +36,12 @@ ACCESS_ERROR_DETAILS = {
                          'Viewer role on the IAM Identity Service'),
     'public_access_settings': ('Public Access setting', 'The Public Access setting of the account',
                                'Viewer role on the IAM Access Groups Service'),
+    'identity_access_groups': ('Access groups of the identity that runs Scout',
+                               'The access groups of the identity that runs Scout, which give it its access',
+                               'Viewer role on the IAM Access Groups Service'),
+    'identity_policies': ('Policies of the identity that runs Scout',
+                          'The policies of the identity that runs Scout, which tell if it can view all the policies',
+                          'Viewer role on the IAM Access Management service'),
 }
 
 # The IBM Cloud API does not fail when it cannot give everything: it returns less. These are the results that are
@@ -45,6 +55,21 @@ POSSIBLY_INCOMPLETE_DETAILS = {
                 'read the policies',
     'public_access_policies': 'Public access is enabled, and no policy was returned, neither for the account nor for '
                               'the Public Access group. The policies may not be readable',
+    # The API returns the policies whose target service the identity can view, and drops the others without an error
+    'policies_access': 'The identity that runs Scout does not have the Viewer role, or a higher one, on {names}, so '
+                       'the API does not return the policies of the services that it cannot view, and most of the '
+                       'policies may be missing (the owner of the account has this access without a policy)',
+    'public_access_policies_access': 'The identity that runs Scout does not have the Viewer role, or a higher one, on '
+                                     'All Identity and Access enabled services, so the API does not return the '
+                                     'policies of the Public Access group on the services that it cannot view (such '
+                                     'as the buckets of Cloud Object Storage), even if some were returned',
+    'public_access_policies_access_unknown': 'The access of the identity that runs Scout could not be determined (its '
+                                             'IAM ID is unknown, or its policies could not be read), so the API may '
+                                             'have dropped the policies of the Public Access group on the services '
+                                             'that it cannot view, even if some were returned',
+    'policies_access_unknown': 'The access of the identity that runs Scout could not be determined (its IAM ID is '
+                               'unknown, or its policies could not be read), so the API may have dropped the policies '
+                               'of the services that it cannot view',
 }
 
 
@@ -88,7 +113,8 @@ class IAM(IBMCompositeResources):
 
         # The settings are not a collection of resources, the report must not count them
         self['account_settings_count'] = 0
-        self['access_errors'] = self._get_access_errors(iam.errors, self._get_possibly_incomplete(iam.errors))
+        uncovered = await self._get_service_types_without_access(iam)
+        self['access_errors'] = self._get_access_errors(iam.errors, self._get_possibly_incomplete(iam.errors, uncovered))
         self['access_errors_count'] = len(self['access_errors'])
 
     def _get_user_mfa(self):
@@ -110,27 +136,61 @@ class IAM(IBMCompositeResources):
             'comply_state': user['mfa']['comply_state']
         } for user in self['users'].values() if user['mfa']['available']}
 
-    def _get_possibly_incomplete(self, errors):
+    @staticmethod
+    async def _get_service_types_without_access(iam):
         """
-        The data that was read without an error, but that is empty or too small to be believed. Data that could not be
-        read is not here: it is in the errors.
+        The groups of services on which the identity that runs Scout cannot view all the resources, which makes the
+        API drop the policies of these services without an error. None if it cannot be determined. It is not
+        looked up if the account or the policies could not be read.
+        """
+        if 'account' in iam.errors or {'policies', 'public_access_policies'} <= set(iam.errors):
+            return []
+        identity_policies = await iam.get_identity_policies()
+        if identity_policies is None:
+            return None
+        return get_service_types_without_access(identity_policies)
+
+    def _get_possibly_incomplete(self, errors, service_types_without_access=()):
+        """
+        The data that was read without an error, but that is empty, too small, or that the API may have filtered
+        because of the access of the identity. Data that could not be read is not here: it is in the errors.
+
+        Returns the reasons: what may be missing, for each kind of data.
         """
         if 'account' in errors:
-            return []
-        suspicious = []
+            return {}
+        suspicious = {}
         if len(self['users']) <= 1:
-            suspicious.append('users')
+            suspicious['users'] = POSSIBLY_INCOMPLETE_DETAILS['users']
         if not [group for group in self['access_groups'].values() if not group['is_public']]:
-            suspicious.append('access_groups')
+            suspicious['access_groups'] = POSSIBLY_INCOMPLETE_DETAILS['access_groups']
+        reasons = []
         if not self['policies']:
-            suspicious.append('policies')
-        public_access_enabled = self['account_settings'].get('public_access_enabled') is True
-        if public_access_enabled and not (self['policies'] or self['public_access_policies']):
-            suspicious.append('public_access_policies')
-        return [name for name in suspicious if name not in errors]
+            reasons.append(POSSIBLY_INCOMPLETE_DETAILS['policies'])
+        if service_types_without_access is None:
+            reasons.append(POSSIBLY_INCOMPLETE_DETAILS['policies_access_unknown'])
+        elif service_types_without_access:
+            names = ', '.join(REQUIRED_SERVICE_TYPES[service_type] for service_type in service_types_without_access)
+            reasons.append(POSSIBLY_INCOMPLETE_DETAILS['policies_access'].format(names=names))
+        if reasons:
+            suspicious['policies'] = '. '.join(reasons)
+        public_access_setting = self['account_settings'].get('public_access_enabled')
+        reasons = []
+        if public_access_setting is True and not (self['policies'] or self['public_access_policies']):
+            reasons.append(POSSIBLY_INCOMPLETE_DETAILS['public_access_policies'])
+        # The policies of the Public Access group are on the services (the buckets of Cloud Object Storage), so they are
+        # dropped too if the identity cannot view all of them, even if some policies were returned
+        if public_access_setting is not False:
+            if service_types_without_access is None:
+                reasons.append(POSSIBLY_INCOMPLETE_DETAILS['public_access_policies_access_unknown'])
+            elif 'service' in service_types_without_access:
+                reasons.append(POSSIBLY_INCOMPLETE_DETAILS['public_access_policies_access'])
+        if reasons:
+            suspicious['public_access_policies'] = '. '.join(reasons)
+        return {name: reason for name, reason in suspicious.items() if name not in errors}
 
     @staticmethod
-    def _get_access_errors(errors, possibly_incomplete=()):
+    def _get_access_errors(errors, possibly_incomplete=None):
         """
         The data that could not be read, which makes some of the checks incomplete. They are in the report so that the
         missing data is never mistaken for a check that passed.
@@ -140,10 +200,10 @@ class IAM(IBMCompositeResources):
             title, missing, required_access = ACCESS_ERROR_DETAILS.get(name, (name, name, None))
             access_errors[name] = {'id': name, 'name': title, **error, 'missing': missing,
                                    'required_access': required_access}
-        for name in possibly_incomplete:
+        for name, missing in (possibly_incomplete or {}).items():
             title, _, required_access = ACCESS_ERROR_DETAILS[name]
             access_errors[name] = {'id': name, 'name': title, 'reason': 'possibly_incomplete', 'http_status': None,
-                                   'failures': 0, 'partial': False, 'missing': POSSIBLY_INCOMPLETE_DETAILS[name],
+                                   'failures': 0, 'partial': False, 'missing': missing,
                                    'required_access': required_access}
         return access_errors
 

@@ -125,6 +125,14 @@ class TestIBMAuthenticationStrategy(unittest.TestCase):
             with self.subTest(token=invalid):
                 self.assertIsNone(get_account_id(invalid))
 
+    def test_iam_id_from_token(self):
+        get_iam_id = IBMAuthenticationStrategy._get_iam_id
+        self.assertEqual(get_iam_id(make_token({'iam_id': 'iam-ServiceId-1'})), 'iam-ServiceId-1')
+        for invalid in (None, '', 'not-a-token', 'a.b.c', make_token({}), make_token({'iam_id': 5})):
+            with self.subTest(token=invalid):
+                self.assertIsNone(get_iam_id(invalid))
+        self.assertIsNone(IBMCredentials(object()).iam_id)
+
 
 @contextlib.contextmanager
 def sdk_authenticator(name, token=None, error=None):
@@ -152,6 +160,11 @@ class TestIBMAuthenticationStrategyWithSDK(unittest.TestCase):
         self.assertIsInstance(credentials, IBMCredentials)
         self.assertIs(credentials.authenticator, iam.return_value)
         self.assertEqual(credentials.account_id, 'acct1')
+
+    def test_the_iam_id_of_the_token_is_in_the_credentials(self):
+        with sdk_authenticator('IAMAuthenticator', make_token({'account': {'bss': 'acct1'}, 'iam_id': 'IBMid-1'})):
+            credentials = IBMAuthenticationStrategy().authenticate(ibm_api_key=SECRET)
+        self.assertEqual(credentials.iam_id, 'IBMid-1')
 
     def test_api_key_environment_variable(self):
         with mock.patch.dict(os.environ, {'IBMCLOUD_API_KEY': SECRET}):

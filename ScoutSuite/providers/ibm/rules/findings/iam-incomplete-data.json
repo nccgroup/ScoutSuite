@@ -1,6 +1,6 @@
 {
     "description": "IAM Data That Could Not Be Read",
-    "rationale": "Scout could not read some of the IAM data, usually because the identity that runs it lacks the access, or the API returned nothing, or too little, without an error (the reason is \"possibly_incomplete\"). The checks that use that data were not done: they did not pass. The report is incomplete. A result that is cut short, but not empty, cannot be detected.",
+    "rationale": "Scout could not read some of the IAM data, usually because the identity that runs it lacks the access, or the API returned nothing, or too little, without an error (the reason is \"possibly_incomplete\"). The checks that use data that could not be read were not done. The checks that use data that may be incomplete ran on what was returned, so their results may be incomplete: a check that does not report anything has not passed. The report is incomplete. A result that is cut short, but not empty, cannot be detected.",
     "remediation": "Give the identity that runs Scout the access that is listed for the data, and run Scout again. See doc/ibm-cloud.md for the roles that are needed.",
     "references": [
         "https://cloud.ibm.com/docs/iam?topic=iam-least-privilege"

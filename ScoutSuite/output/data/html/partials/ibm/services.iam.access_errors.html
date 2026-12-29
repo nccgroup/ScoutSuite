@@ -5,7 +5,7 @@
     <h4 class="list-group-item-heading">{{name}}</h4>
   </div>
   <div class="list-group-item">
-    <h4 class="list-group-item-heading" id="iam.access_errors.{{@key}}.reason">Incomplete data: the checks that use it were not done</h4>
+    <h4 class="list-group-item-heading" id="iam.access_errors.{{@key}}.reason">{{#ifEqual reason 'possibly_incomplete'}}Possibly incomplete data: the checks ran on the data that was returned, their results may be incomplete{{else}}Missing data: the checks that use it were not done{{/ifEqual}}</h4>
     <div class="list-group-item-text item-margin">Missing: <span id="iam.access_errors.{{@key}}.missing">{{missing}}</span></div>
     <div class="list-group-item-text item-margin">Reason: <span id="iam.access_errors.{{@key}}.reason_name"><samp>{{reason}}</samp></span></div>
     {{#if failures}}

@@ -17,9 +17,11 @@ class IBMCredentials:
     a resource or any other attribute.
     """
 
-    def __init__(self, authenticator, account_id=None):
+    def __init__(self, authenticator, account_id=None, iam_id=None):
         self.authenticator = authenticator
         self.account_id = account_id
+        # The IAM ID of the identity that runs Scout: it is not a secret
+        self.iam_id = iam_id
 
 
 class IBMAuthenticationStrategy(AuthenticationStrategy):
@@ -71,7 +73,7 @@ class IBMAuthenticationStrategy(AuthenticationStrategy):
                 raise AuthenticationException(f'--account-id {ibm_account_id} does not match the account of the '
                                               f'credentials ({token_account_id})')
 
-            return IBMCredentials(authenticator, token_account_id or ibm_account_id)
+            return IBMCredentials(authenticator, token_account_id or ibm_account_id, self._get_iam_id(token))
 
         except AuthenticationException:
             raise
@@ -99,15 +101,30 @@ class IBMAuthenticationStrategy(AuthenticationStrategy):
             raise AuthenticationException(f'Compute resource token file not found or not readable: {paths}')
 
     @staticmethod
-    def _get_account_id(token):
+    def _get_claims(token):
+        try:
+            payload = token.split('.')[1]
+            return json.loads(base64.urlsafe_b64decode(payload + '=' * (-len(payload) % 4)))
+        except (AttributeError, IndexError, TypeError, ValueError):
+            return {}
+
+    @classmethod
+    def _get_account_id(cls, token):
         """
         Reads the account ID from the claims of an IAM access token. The token has just been issued by IAM over TLS,
         so its signature is not verified. The value is used to name the report and to check --account-id: it is not
         used for any authorization decision.
         """
         try:
-            payload = token.split('.')[1]
-            claims = json.loads(base64.urlsafe_b64decode(payload + '=' * (-len(payload) % 4)))
-            return claims['account']['bss']
-        except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+            return cls._get_claims(token)['account']['bss']
+        except (KeyError, TypeError):
             return None
+
+    @classmethod
+    def _get_iam_id(cls, token):
+        """
+        Reads the IAM ID of the identity from the claims of the token. It is only used to look up the policies of that
+        identity, to tell if the access it has is enough to see all the policies: not for any authorization decision.
+        """
+        iam_id = cls._get_claims(token).get('iam_id')
+        return iam_id if isinstance(iam_id, str) else None

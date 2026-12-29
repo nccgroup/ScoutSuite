@@ -56,6 +56,5 @@ class ApiKeys(IBMResources):
             'locked': raw_api_key.get('locked'),
             'disabled': raw_api_key.get('disabled'),
             'expires_at': raw_api_key.get('expires_at'),
-            'expired': is_expired(raw_api_key.get('expires_at')),
-            'last_authn': (raw_api_key.get('activity') or {}).get('last_authn')
+            'expired': is_expired(raw_api_key.get('expires_at'))
         }

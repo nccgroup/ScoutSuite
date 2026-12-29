@@ -162,9 +162,46 @@ def with_tags(raw_policy, tags):
     return raw_policy
 
 
-def list_policies(account_id, access_group_id=None, **kwargs):
-    pages = PUBLIC_ACCESS_POLICIES if access_group_id == PUBLIC_ACCESS_GROUP_ID else POLICIES
+# The identity that runs Scout. It can view all the services, so the API returns all the policies
+IDENTITY = 'iam-ServiceId-scout'
+IDENTITY_POLICIES = [
+    [policy('identity-1', {'iam_id': IDENTITY}, [ROLE + 'Viewer'], {'accountId': ACCOUNT, 'serviceType': 'service'})],
+    [policy('identity-2', {'iam_id': IDENTITY}, [ROLE + 'Viewer'],
+            {'accountId': ACCOUNT, 'serviceType': 'platform_service'})]]
+IDENTITY_GROUPS = []
+IDENTITY_GROUP_POLICIES = {}
+
+
+def list_policies(account_id, access_group_id=None, iam_id=None, **kwargs):
+    if iam_id == IDENTITY:
+        pages = IDENTITY_POLICIES
+    elif access_group_id in IDENTITY_GROUP_POLICIES:
+        pages = IDENTITY_GROUP_POLICIES[access_group_id]
+    else:
+        pages = PUBLIC_ACCESS_POLICIES if access_group_id == PUBLIC_ACCESS_GROUP_ID else POLICIES
     return serve('policies', pages, 'start', lambda index: {'next': {'start': str(index)}})(**kwargs)
+
+
+def list_access_groups(account_id, iam_id=None, **kwargs):
+    if iam_id:
+        return {'groups': IDENTITY_GROUPS}
+    return serve('groups', GROUPS, 'offset',
+                 lambda index: {'next': {'href': f'https://iam.cloud.ibm.com/v2/groups?account_id={ACCOUNT}'
+                                                 f'&offset={index}'}})(**kwargs)
+
+
+def policy_listing(policies=(), public_policies=(), identity_policies=IDENTITY_POLICIES):
+    """
+    The policies that the API returns: those of the account, of the Public Access group, and of the identity that runs
+    Scout (they tell if the other ones are all there).
+    """
+
+    def handler(account_id, access_group_id=None, iam_id=None, **kwargs):
+        if iam_id == IDENTITY:
+            return {'policies': [raw_policy for page in identity_policies for raw_policy in page]}
+        return {'policies': list(public_policies if access_group_id else policies)}
+
+    return handler
 
 
 def list_api_keys(**kwargs):
@@ -181,9 +218,7 @@ def build_clients(overrides=None):
         ('identity', 'get_mfa_status'): lambda account_id, iam_id: MFA[iam_id],
         ('identity', 'list_api_keys'): list_api_keys,
         ('identity', 'get_account_settings'): lambda account_id: IDENTITY_SETTINGS,
-        ('access_groups', 'list_access_groups'): serve(
-            'groups', GROUPS, 'offset',
-            lambda index: {'next': {'href': f'https://iam.cloud.ibm.com/v2/groups?account_id={ACCOUNT}&offset={index}'}}),
+        ('access_groups', 'list_access_groups'): list_access_groups,
         ('access_groups', 'list_access_group_members'): serve(
             'members', MEMBERS, 'offset',
             lambda index: {'next': {'href': f'https://iam.cloud.ibm.com/v2/groups/x/members?offset={index}'}}),
@@ -213,7 +248,7 @@ class IAMFixtures:
     def setUp(self):
         ERRORS_LIST.clear()
         self.addCleanup(ERRORS_LIST.clear)
-        self.credentials = IBMCredentials(FakeAuthenticator(SECRET), account_id=ACCOUNT)
+        self.credentials = IBMCredentials(FakeAuthenticator(SECRET), account_id=ACCOUNT, iam_id=IDENTITY)
 
     def make_facade(self, overrides=None, credentials=None):
         self.clients = build_clients(overrides)
@@ -234,7 +269,8 @@ class AsyncIAMTestCase(IAMFixtures, unittest.IsolatedAsyncioTestCase):
         """
         clients = build_clients(overrides)
         self.clients = clients
-        provider = IBMProvider(credentials=IBMCredentials(FakeAuthenticator(SECRET), account_id=account_id))
+        provider = IBMProvider(credentials=IBMCredentials(FakeAuthenticator(SECRET), account_id=account_id,
+                                                          iam_id=IDENTITY))
         with mock.patch.object(IAMFacade, '_client', lambda facade, name: clients[name]):
             await provider.fetch()
         return provider
@@ -357,13 +393,32 @@ class TestPagination(AsyncIAMTestCase):
                          {'reason': 'error', 'http_status': 500, 'failures': 1, 'partial': True})
 
     async def test_the_failure_is_logged_once_and_counted(self):
-        facade = self.make_facade({('identity', 'get_mfa_status'): denied})
+        facade = self.make_facade({('identity', 'get_mfa_status'): lambda *args: FakeApiException(500)})
         with self.assertLogs('scout', level='ERROR') as logs:
             for iam_id in ('IBMid-1', 'IBMid-2', 'IBMid-3'):
                 self.assertIsNone(await facade.get_user_mfa_status(iam_id))
         self.assertEqual(len(logs.records), 1)
         self.assertEqual(len(ERRORS_LIST), 1)
         self.assertEqual(facade.errors['user_mfa_status']['failures'], 3)
+        self.assertEqual(len(self.clients['identity'].calls_of('get_mfa_status')), 3)
+
+    async def test_the_mfa_status_is_not_requested_again_after_it_is_denied(self):
+        for status in (401, 403):
+            with self.subTest(status):
+                facade = self.make_facade({('identity', 'get_mfa_status'): lambda *args: FakeApiException(status)})
+                for iam_id in ('IBMid-1', 'IBMid-2', 'IBMid-3'):
+                    self.assertIsNone(await facade.get_user_mfa_status(iam_id))
+                self.assertEqual(len(self.clients['identity'].calls_of('get_mfa_status')), 1)
+                self.assertEqual(facade.errors['user_mfa_status']['failures'], 1)
+                self.assertEqual(facade.errors['user_mfa_status']['reason'], 'access_denied')
+
+    async def test_the_mfa_status_of_the_other_users_is_requested_after_another_error(self):
+        answers = [FakeApiException(500), MFA['IBMid-1'], FakeApiException(404)]
+        facade = self.make_facade({('identity', 'get_mfa_status'): lambda *args: answers.pop(0)})
+        results = [await facade.get_user_mfa_status(iam_id) for iam_id in ('IBMid-1', 'IBMid-2', 'IBMid-3')]
+        self.assertEqual([result is not None for result in results], [False, True, False])
+        self.assertEqual(len(self.clients['identity'].calls_of('get_mfa_status')), 3)
+        self.assertEqual(facade.errors['user_mfa_status']['failures'], 2)
 
     async def test_the_message_of_the_exception_is_not_logged(self):
         facade = self.make_facade({('identity', 'get_mfa_status'): denied})
@@ -547,7 +602,7 @@ class TestIAMResources(AsyncIAMTestCase):
         self.assertNotIn('apikey', iam['api_keys']['ApiKey-1'])
         self.assertEqual(set(iam['api_keys']['ApiKey-1']),
                          {'id', 'name', 'iam_id', 'type', 'created_at', 'created_by', 'modified_at', 'locked',
-                          'disabled', 'expires_at', 'expired', 'last_authn'})
+                          'disabled', 'expires_at', 'expired'})
 
     async def test_fetch_all_accepts_the_arguments_of_the_services(self):
         iam = IAM(IBMFacade(self.credentials))
@@ -585,7 +640,7 @@ class TestIAMResources(AsyncIAMTestCase):
         self.assertEqual(error['reason'], 'access_denied')
         self.assertEqual(error['http_status'], 403)
         self.assertIn('Administrator, Editor or Operator', error['required_access'])
-        self.assertEqual(iam['access_errors']['user_mfa_status']['failures'], 2)
+        self.assertEqual(iam['access_errors']['user_mfa_status']['failures'], 1)
         # The users could be read, only their MFA status is unknown
         self.assertEqual(iam['users_count'], 3)
         self.assertEqual(iam['users']['IBMid-1']['mfa']['available'], False)
@@ -600,8 +655,7 @@ class TestIAMResources(AsyncIAMTestCase):
         tagged = with_tags(policy('policy-t', {'iam_id': 'IBMid-1'}, [ROLE + 'Administrator'],
                                   {'accountId': ACCOUNT}), [('project', 'blue')])
         untagged = policy('policy-u', {'iam_id': 'IBMid-1'}, [ROLE + 'Administrator'], {'accountId': ACCOUNT})
-        iam = await self.fetch({('policies', 'list_v2_policies'):
-                                lambda account_id, **kwargs: {'policies': [tagged, untagged]}})
+        iam = await self.fetch({('policies', 'list_v2_policies'): policy_listing([tagged, untagged])})
         self.assertEqual(iam['policies']['policy-t']['resource_tags'],
                          [{'key': 'project', 'operator': 'stringEquals', 'value': 'blue'}])
         self.assertIs(iam['policies']['policy-t']['all_resources'], False)
@@ -652,9 +706,7 @@ class TestIAMResources(AsyncIAMTestCase):
         self.assertEqual(ERRORS_LIST, [])
 
     async def test_no_policy_is_possibly_incomplete(self):
-        def list_v2_policies(account_id, access_group_id=None, **kwargs):
-            return {'policies': [PUBLIC_ACCESS_POLICIES[0][0]] if access_group_id else []}
-        iam = await self.fetch({('policies', 'list_v2_policies'): list_v2_policies})
+        iam = await self.fetch({('policies', 'list_v2_policies'): policy_listing([], PUBLIC_ACCESS_POLICIES[0])})
         self.assertEqual(iam['policies'], {})
         self.assert_possibly_incomplete(iam, ['policies'])
 
@@ -674,18 +726,16 @@ class TestIAMResources(AsyncIAMTestCase):
                 self.assert_possibly_incomplete(iam, ['access_groups'])
 
     async def test_no_policy_at_all_with_public_access_is_possibly_incomplete(self):
-        iam = await self.fetch({('policies', 'list_v2_policies'): lambda account_id, **kwargs: {'policies': []}})
+        iam = await self.fetch({('policies', 'list_v2_policies'): policy_listing()})
         self.assert_possibly_incomplete(iam, ['policies', 'public_access_policies'])
 
     async def test_no_public_access_policy_is_normal_unless_there_is_no_policy(self):
-        def list_v2_policies(account_id, access_group_id=None, **kwargs):
-            return {'policies': [] if access_group_id else POLICIES[0]}
-        iam = await self.fetch({('policies', 'list_v2_policies'): list_v2_policies})
+        iam = await self.fetch({('policies', 'list_v2_policies'): policy_listing(POLICIES[0])})
         self.assertEqual(iam['public_access_policies'], {})
         self.assertEqual(iam['access_errors'], {})
 
     async def test_no_policy_without_public_access_is_only_flagged_for_the_policies(self):
-        iam = await self.fetch({('policies', 'list_v2_policies'): lambda account_id, **kwargs: {'policies': []},
+        iam = await self.fetch({('policies', 'list_v2_policies'): policy_listing(),
                                 ('access_groups', 'get_account_settings'):
                                     lambda account_id: {'public_access_enabled': False}})
         self.assert_possibly_incomplete(iam, ['policies'])
@@ -695,6 +745,228 @@ class TestIAMResources(AsyncIAMTestCase):
         self.assertEqual({name: error['reason'] for name, error in iam['access_errors'].items()},
                          {'users': 'access_denied', 'policies': 'access_denied',
                           'public_access_policies': 'access_denied'})
+
+    def group_policy(self, policy_id, service_type, role='Viewer'):
+        return policy(policy_id, {'access_group_id': 'AccessGroupId-9'}, [ROLE + role],
+                      {'accountId': ACCOUNT, 'serviceType': service_type})
+
+    def identity_policy(self, policy_id, service_type, role='Viewer', **resource):
+        resource = dict({'accountId': ACCOUNT, 'serviceType': service_type} if service_type else {'accountId': ACCOUNT},
+                        **resource)
+        return policy(policy_id, {'iam_id': IDENTITY}, [ROLE + role], resource)
+
+    async def fetch_with_identity_policies(self, own_policies, groups=(), group_policies=(), overrides=None):
+        handlers = {('policies', 'list_v2_policies'): self.list_policies_of_identity(own_policies, group_policies),
+                    ('access_groups', 'list_access_groups'):
+                        lambda account_id, iam_id=None, **kwargs: {'groups': list(groups) if iam_id else GROUPS[1]}}
+        handlers.update(overrides or {})
+        return await self.fetch(handlers)
+
+    @staticmethod
+    def list_policies_of_identity(own_policies, group_policies):
+        def handler(account_id, access_group_id=None, iam_id=None, **kwargs):
+            if iam_id:
+                return {'policies': list(own_policies)}
+            if access_group_id == 'AccessGroupId-9':
+                return {'policies': list(group_policies)}
+            return {'policies': POLICIES[0] if not access_group_id else PUBLIC_ACCESS_POLICIES[0]}
+        return handler
+
+    async def test_the_identity_that_can_view_all_the_services_is_enough(self):
+        iam = await self.fetch()
+        self.assertEqual(iam['access_errors'], {})
+        # Its policies were looked up: its own, and those of its groups (none)
+        calls = self.clients['policies'].calls_of('list_v2_policies')
+        self.assertIn(IDENTITY, [kwargs.get('iam_id') for _, kwargs in calls])
+        group_calls = self.clients['access_groups'].calls_of('list_access_groups')
+        self.assertEqual([kwargs.get('iam_id') for _, kwargs in group_calls].count(IDENTITY), 1)
+
+    async def test_a_policy_on_the_account_without_a_type_of_service_covers_neither_group_of_services(self):
+        # IBM documents one policy for each type of service: what a policy on the account alone covers is not confirmed
+        for role in ('Viewer', 'Operator', 'Editor', 'Administrator'):
+            with self.subTest(role):
+                iam = await self.fetch_with_identity_policies([self.identity_policy('p', None, role)])
+                self.assert_possibly_incomplete(iam, ['policies', 'public_access_policies'])
+                missing = iam['access_errors']['policies']['missing']
+                self.assertIn('All Identity and Access enabled services', missing)
+                self.assertIn('All Account Management services', missing)
+
+    async def test_narrow_roles_are_possibly_incomplete(self):
+        narrow = {
+            'one service': [self.identity_policy('p1', 'service', serviceName='cloud-object-storage'),
+                            self.identity_policy('p2', 'platform_service', serviceName='iam-identity')],
+            'only the service roles': [policy('p', {'iam_id': IDENTITY}, [SERVICE_ROLE + 'Reader'],
+                                              {'accountId': ACCOUNT, 'serviceType': 'service'}),
+                                       policy('q', {'iam_id': IDENTITY}, [SERVICE_ROLE + 'Reader'],
+                                              {'accountId': ACCOUNT, 'serviceType': 'platform_service'})],
+            'the four documented roles': [policy('p', {'iam_id': IDENTITY}, [ROLE + 'Viewer'],
+                                                 {'accountId': ACCOUNT, 'serviceName': name})
+                                          for name in ('iam-access-groups', 'iam-identity', 'user-management',
+                                                       'iam-am')],
+            'no policy': [],
+            'limited by tags': [with_tags(self.identity_policy('p', None), [('project', 'blue')])],
+            'conditional': [dict(self.identity_policy('p', None), rule={'key': 'k', 'operator': 'o', 'value': 'v'})],
+            'a resource group': [self.identity_policy('p', None, resourceGroupId='group-1')],
+            'an authorization policy': [dict(self.identity_policy('p', None), type='authorization')],
+        }
+        for name, own_policies in narrow.items():
+            with self.subTest(name):
+                iam = await self.fetch_with_identity_policies(own_policies)
+                self.assert_possibly_incomplete(iam, ['policies', 'public_access_policies'])
+                missing = iam['access_errors']['policies']['missing']
+                self.assertIn('All Identity and Access enabled services', missing)
+                self.assertIn('All Account Management services', missing)
+                required_access = iam['access_errors']['policies']['required_access']
+                self.assertIn('All Account Management services', required_access)
+                self.assertIn('All Identity and Access enabled services', required_access)
+                # The policies that were returned are there
+                self.assertEqual(set(iam['policies']), {'policy-1'})
+
+    async def test_only_one_of_the_two_groups_of_services_is_possibly_incomplete(self):
+        # The policies of the Public Access group are on the services: they need the Viewer role on 'service'
+        for service_type, other, flagged in (
+                ('service', 'All Account Management services', ['policies']),
+                ('platform_service', 'All Identity and Access enabled services',
+                 ['policies', 'public_access_policies'])):
+            with self.subTest(service_type):
+                iam = await self.fetch_with_identity_policies([self.identity_policy('p', service_type)])
+                self.assert_possibly_incomplete(iam, flagged)
+                missing = iam['access_errors']['policies']['missing']
+                self.assertIn(other, missing)
+                self.assertEqual(missing.count('All '), 1)
+
+    async def test_both_groups_of_services_in_one_or_two_policies_are_enough(self):
+        iam = await self.fetch_with_identity_policies([self.identity_policy('p1', 'service'),
+                                                       self.identity_policy('p2', 'platform_service', 'Editor')])
+        self.assertEqual(iam['access_errors'], {})
+
+    async def test_the_access_of_the_groups_of_the_identity_counts(self):
+        groups = [{'id': 'AccessGroupId-9', 'name': 'scanners'}]
+        iam = await self.fetch_with_identity_policies(
+            [self.identity_policy('p1', 'service')], groups,
+            [self.group_policy('g1', 'platform_service')])
+        self.assertEqual(iam['access_errors'], {})
+        calls = self.clients['policies'].calls_of('list_v2_policies')
+        self.assertIn('AccessGroupId-9', [kwargs.get('access_group_id') for _, kwargs in calls])
+        # The groups are not enough when they do not give the missing access
+        iam = await self.fetch_with_identity_policies(
+            [self.identity_policy('p1', 'service')], groups,
+            [self.group_policy('g1', 'service'), self.group_policy('g2', 'platform_service', 'Reader')])
+        self.assert_possibly_incomplete(iam, ['policies'])
+        # Only the groups
+        iam = await self.fetch_with_identity_policies(
+            [], groups, [self.group_policy('g1', 'service'), self.group_policy('g2', 'platform_service')])
+        self.assertEqual(iam['access_errors'], {})
+
+    async def test_the_access_groups_of_the_identity_are_requested_with_all_the_membership_types(self):
+        await self.fetch()
+        calls = [kwargs for _, kwargs in self.clients['access_groups'].calls_of('list_access_groups')
+                 if kwargs.get('iam_id') == IDENTITY]
+        self.assertEqual(len(calls), 1)
+        # Required with the IAM ID; without it, the groups of the dynamic rules may be missed
+        self.assertEqual(calls[0]['membership_type'], 'all')
+
+    async def test_public_access_policies_are_possibly_incomplete_without_viewer_on_the_services(self):
+        # Even if some policies were returned
+        iam = await self.fetch_with_identity_policies([self.identity_policy('p', 'platform_service')])
+        self.assertTrue(iam['policies'])
+        self.assertTrue(iam['public_access_policies'])
+        self.assert_possibly_incomplete(iam, ['policies', 'public_access_policies'])
+        missing = iam['access_errors']['public_access_policies']['missing']
+        self.assertIn('All Identity and Access enabled services', missing)
+        self.assertNotIn('All Account Management services', missing)
+        self.assertIn('Viewer', iam['access_errors']['public_access_policies']['required_access'])
+
+    async def test_public_access_policies_are_complete_with_viewer_on_the_services(self):
+        # Only the other policies need the access to the account management services
+        iam = await self.fetch_with_identity_policies([self.identity_policy('p', 'service')])
+        self.assert_possibly_incomplete(iam, ['policies'])
+
+    async def test_public_access_policies_are_not_flagged_when_public_access_is_disabled(self):
+        iam = await self.fetch_with_identity_policies(
+            [], overrides={('access_groups', 'get_account_settings'): lambda account_id: {'public_access_enabled': False}})
+        self.assertEqual(iam['public_access_policies'], {})
+        self.assert_possibly_incomplete(iam, ['policies'])
+
+    async def test_public_access_policies_are_possibly_incomplete_when_public_access_is_unknown(self):
+        iam = await self.fetch_with_identity_policies(
+            [self.identity_policy('p', 'platform_service')],
+            overrides={('access_groups', 'get_account_settings'): denied})
+        self.assertEqual(set(iam['access_errors']), {'public_access_settings', 'policies', 'public_access_policies'})
+        self.assertEqual(iam['access_errors']['public_access_settings']['reason'], 'access_denied')
+        self.assertEqual(iam['access_errors']['public_access_policies']['reason'], 'possibly_incomplete')
+
+    async def test_a_failure_of_the_public_access_policies_is_not_replaced(self):
+        own_policies = [self.identity_policy('p', 'platform_service')]
+        handler = self.list_policies_of_identity(own_policies, [])
+
+        def list_v2_policies(account_id, access_group_id=None, iam_id=None, **kwargs):
+            if access_group_id == PUBLIC_ACCESS_GROUP_ID:
+                return FakeApiException(403)
+            return handler(account_id, access_group_id=access_group_id, iam_id=iam_id)
+        iam = await self.fetch({('policies', 'list_v2_policies'): list_v2_policies})
+        self.assertEqual({name: error['reason'] for name, error in iam['access_errors'].items()},
+                         {'policies': 'possibly_incomplete', 'public_access_policies': 'access_denied'})
+
+    async def test_the_coverage_unknown_is_possibly_incomplete(self):
+        unknown = 'could not be determined'
+        # The IAM ID of the identity is not known
+        credentials = IBMCredentials(FakeAuthenticator(SECRET), account_id=ACCOUNT)
+        iam = await self.fetch(credentials=credentials)
+        self.assert_possibly_incomplete(iam, ['policies', 'public_access_policies'])
+        self.assertIn(unknown, iam['access_errors']['policies']['missing'])
+        self.assertIn(unknown, iam['access_errors']['public_access_policies']['missing'])
+        group_calls = self.clients['access_groups'].calls_of('list_access_groups')
+        self.assertEqual([kwargs.get('iam_id') for _, kwargs in group_calls], [None, None])
+        policy_calls = self.clients['policies'].calls_of('list_v2_policies')
+        self.assertNotIn('iam_id', {key for _, kwargs in policy_calls for key, value in kwargs.items() if value})
+
+    async def test_the_coverage_is_unknown_if_the_policies_of_the_identity_cannot_be_read(self):
+        def policies_denied_for_the_identity(account_id, access_group_id=None, iam_id=None, **kwargs):
+            if iam_id:
+                return FakeApiException(403, f'forbidden {SECRET}')
+            return list_policies(account_id, access_group_id=access_group_id, **kwargs)
+        iam = await self.fetch({('policies', 'list_v2_policies'): policies_denied_for_the_identity})
+        self.assertEqual(set(iam['access_errors']), {'policies', 'identity_policies', 'public_access_policies'})
+        self.assertEqual(iam['access_errors']['policies']['reason'], 'possibly_incomplete')
+        self.assertIn('could not be determined', iam['access_errors']['policies']['missing'])
+        self.assertEqual(iam['access_errors']['identity_policies']['reason'], 'access_denied')
+        self.assertEqual(iam['access_errors']['identity_policies']['http_status'], 403)
+        self.assertNotIn(SECRET, json.dumps(ERRORS_LIST))
+
+    async def test_the_coverage_is_unknown_if_the_groups_of_the_identity_cannot_be_read(self):
+        def groups_denied_for_the_identity(account_id, iam_id=None, **kwargs):
+            if iam_id:
+                return FakeApiException(500)
+            return list_access_groups(account_id, **kwargs)
+        iam = await self.fetch({('access_groups', 'list_access_groups'): groups_denied_for_the_identity})
+        self.assertEqual(set(iam['access_errors']), {'policies', 'identity_access_groups', 'public_access_policies'})
+        self.assertEqual(iam['access_errors']['identity_access_groups']['reason'], 'error')
+        self.assertIn('could not be determined', iam['access_errors']['policies']['missing'])
+
+    async def test_the_coverage_is_unknown_if_the_policies_of_a_group_cannot_be_read(self):
+        groups = [{'id': 'AccessGroupId-9', 'name': 'scanners'}]
+        iam = await self.fetch_with_identity_policies(
+            [self.identity_policy('p1', None)], groups, overrides={
+                ('policies', 'list_v2_policies'): lambda account_id, access_group_id=None, iam_id=None, **kwargs: (
+                    FakeApiException(500) if access_group_id == 'AccessGroupId-9' else
+                    self.list_policies_of_identity([self.identity_policy('p1', None)], [])(
+                        account_id, access_group_id=access_group_id, iam_id=iam_id))})
+        self.assertEqual(set(iam['access_errors']), {'policies', 'identity_policies', 'public_access_policies'})
+        self.assertIn('could not be determined', iam['access_errors']['policies']['missing'])
+
+    async def test_the_policies_of_the_identity_are_all_the_pages(self):
+        await self.fetch()
+        calls = [kwargs for _, kwargs in self.clients['policies'].calls_of('list_v2_policies')
+                 if kwargs.get('iam_id') == IDENTITY]
+        self.assertEqual([call.get('start') for call in calls], [None, '1'])
+
+    async def test_the_policies_of_the_identity_are_not_looked_up_if_the_policies_failed(self):
+        iam = await self.fetch({('policies', 'list_v2_policies'): denied})
+        self.assertEqual(set(iam['access_errors']), {'policies', 'public_access_policies'})
+        self.assertEqual(iam['access_errors']['policies']['reason'], 'access_denied')
+        group_calls = self.clients['access_groups'].calls_of('list_access_groups')
+        self.assertNotIn(IDENTITY, [kwargs.get('iam_id') for _, kwargs in group_calls])
 
     async def test_nothing_is_possibly_incomplete_without_an_account_id(self):
         iam = await self.fetch(credentials=IBMCredentials(FakeAuthenticator(SECRET)))
@@ -743,7 +1015,7 @@ class TestIAMFindings(AsyncIAMTestCase):
                 'id_based_mfa': {'trait_account_default': 'LEVEL2', 'trait_effective': 'LEVEL2', 'complies': True}},
             ('identity', 'list_api_keys'): lambda **kwargs: {'apikeys': [api_key('ApiKey-9', RECENT_DATE)]},
             ('access_groups', 'get_account_settings'): lambda account_id: {'public_access_enabled': False},
-            ('policies', 'list_v2_policies'): lambda account_id, **kwargs: {'policies': [POLICIES[1][0]]},
+            ('policies', 'list_v2_policies'): policy_listing([POLICIES[1][0]]),
         }
         findings = self.analyze(await self.fetch_provider(overrides))
         self.assertEqual({name: items for name, items in findings.items() if items}, {})
@@ -841,8 +1113,7 @@ class TestIAMFindings(AsyncIAMTestCase):
             admin('p-authorization', {'serviceName': 'kms'}, policy_type='authorization'),
             with_tags(admin('p-tags', {'iam_id': 'IBMid-1'}), [('project', 'blue')])]}
         provider = await self.fetch_provider({
-            ('policies', 'list_v2_policies'): lambda account_id, access_group_id=None, **kwargs: (
-                {'policies': []} if access_group_id else policies)})
+            ('policies', 'list_v2_policies'): policy_listing(policies['policies'])})
         findings = self.analyze(provider)
         self.assertEqual(sorted(findings['iam-policy-account-wide-administrator']),
                          ['iam.policies.p-profile.roles', 'iam.policies.p-service-id.roles',
@@ -853,6 +1124,56 @@ class TestIAMFindings(AsyncIAMTestCase):
         self.assertEqual(levels['iam-policy-account-wide-administrator'], 'danger')
         self.assertEqual(levels['iam-policy-account-wide-administrator-access-group'], 'warning')
 
+    async def test_administrator_on_all_the_iam_services_is_flagged_like_on_all_the_resources(self):
+        iam_services = {'accountId': ACCOUNT, 'service_group_id': 'IAM'}
+
+        def admin(policy_id, subject, resource, role='Administrator'):
+            return policy(policy_id, subject, [ROLE + role], resource)
+        policies = {'policies': [
+            admin('i-user', {'iam_id': 'IBMid-1'}, iam_services),
+            admin('i-service-id', {'iam_id': 'iam-ServiceId-1'}, iam_services),
+            admin('i-group', {'access_group_id': 'AccessGroupId-1'}, iam_services),
+            # Not Administrator, or not on all the IAM services
+            admin('i-viewer', {'iam_id': 'IBMid-1'}, iam_services, 'Viewer'),
+            admin('i-other-group', {'iam_id': 'IBMid-1'}, {'accountId': ACCOUNT, 'service_group_id': 'OTHER'}),
+            admin('i-one-service', {'iam_id': 'IBMid-1'}, {'accountId': ACCOUNT, 'serviceName': 'iam-identity'}),
+            admin('i-resource-group', {'iam_id': 'IBMid-1'}, dict(iam_services, resourceGroupId='group-1')),
+            with_tags(admin('i-tags', {'iam_id': 'IBMid-1'}, iam_services), [('project', 'blue')]),
+            # All the account management services
+            admin('p-platform', {'iam_id': 'IBMid-1'}, {'accountId': ACCOUNT, 'serviceType': 'platform_service'})]}
+        provider = await self.fetch_provider({('policies', 'list_v2_policies'): policy_listing(policies['policies'])})
+        findings = self.analyze(provider)
+        self.assertEqual(sorted(findings['iam-policy-account-wide-administrator']),
+                         ['iam.policies.i-service-id.roles', 'iam.policies.i-user.roles',
+                          'iam.policies.p-platform.roles'])
+        self.assertEqual(findings['iam-policy-account-wide-administrator-access-group'],
+                         ['iam.policies.i-group.roles'])
+        iam = provider.services['iam']
+        self.assertTrue(iam['policies']['i-user']['all_iam_services'])
+        self.assertFalse(iam['policies']['i-user']['all_resources'])
+        self.assertFalse(iam['policies']['i-other-group']['all_iam_services'])
+        self.assertFalse(iam['policies']['i-tags']['all_iam_services'])
+        levels = {name: finding['level'] for name, finding in iam['findings'].items()}
+        self.assertEqual(levels['iam-policy-account-wide-administrator'], 'danger')
+        self.assertEqual(levels['iam-policy-account-wide-administrator-access-group'], 'warning')
+
+    def test_the_page_of_the_access_errors_does_not_say_that_the_checks_were_not_done_for_partial_data(self):
+        path = os.path.join(os.path.dirname(__file__), '..', 'ScoutSuite', 'output', 'data', 'html', 'partials', 'ibm',
+                            'services.iam.access_errors.html')
+        with open(path) as partial:
+            text = partial.read()
+        self.assertIn("{{#ifEqual reason 'possibly_incomplete'}}Possibly incomplete data", text)
+        self.assertIn('their results may be incomplete', text)
+        # "not done" is only for the data that could not be read
+        self.assertEqual(text.count('were not done'), 1)
+        self.assertLess(text.index('{{else}}Missing data'), text.index('were not done'))
+
+    def test_the_page_of_the_api_keys_does_not_show_a_last_use(self):
+        path = os.path.join(os.path.dirname(__file__), '..', 'ScoutSuite', 'output', 'data', 'html', 'partials', 'ibm',
+                            'services.iam.api_keys.html')
+        with open(path) as partial:
+            self.assertNotIn('last_authn', partial.read())
+
     async def test_expired_api_keys_are_not_flagged_as_not_rotated(self):
         keys = {'apikeys': [dict(api_key('ApiKey-expired', OLD_DATE), expires_at=days_ago(1)),
                             dict(api_key('ApiKey-valid', OLD_DATE), expires_at=days_ago(-30)),
@@ -861,12 +1182,34 @@ class TestIAMFindings(AsyncIAMTestCase):
         self.assertEqual(sorted(self.analyze(provider)['iam-api-key-not-rotated']),
                          ['iam.api_keys.ApiKey-forever.created_at', 'iam.api_keys.ApiKey-valid.created_at'])
 
+    async def test_the_problems_of_the_policies_that_were_returned_are_still_reported(self):
+        narrow = [policy('p', {'iam_id': IDENTITY}, [ROLE + 'Viewer'],
+                         {'accountId': ACCOUNT, 'serviceName': 'iam-identity'})]
+        listing = policy_listing(POLICIES[0], (), [narrow])
+        provider = await self.fetch_provider({('policies', 'list_v2_policies'): listing})
+        findings = self.analyze(provider)
+        self.assertEqual(sorted(findings['iam-incomplete-data']),
+                         ['iam.access_errors.policies.reason', 'iam.access_errors.public_access_policies.reason'])
+        self.assertEqual(findings['iam-policy-account-wide-administrator'], ['iam.policies.policy-1.roles'])
+        self.assertEqual(findings['iam-policy-attached-to-user'], ['iam.policies.policy-1.subject'])
+
+    async def test_public_access_policies_that_may_be_incomplete_are_flagged(self):
+        own_policies = [policy('p', {'iam_id': IDENTITY}, [ROLE + 'Viewer'],
+                               {'accountId': ACCOUNT, 'serviceType': 'platform_service'})]
+        provider = await self.fetch_provider({
+            ('policies', 'list_v2_policies'): policy_listing(POLICIES[0], PUBLIC_ACCESS_POLICIES[0], [own_policies])})
+        findings = self.analyze(provider)
+        self.assertEqual(sorted(findings['iam-incomplete-data']),
+                         ['iam.access_errors.policies.reason', 'iam.access_errors.public_access_policies.reason'])
+        # The public access policy that was returned is still reported
+        self.assertEqual(findings['iam-public-access-group-has-policy'], ['iam.public_access_policies.public-1.policy'])
+
     async def test_possibly_incomplete_data_is_flagged(self):
         provider = await self.fetch_provider({
             ('users', 'list_users'): lambda account_id, **kwargs: {'resources': [user('IBMid-1', 'Alice')]},
             ('access_groups', 'list_access_groups'):
                 lambda account_id, **kwargs: {'groups': [{'id': PUBLIC_ACCESS_GROUP_ID, 'name': 'Public Access'}]},
-            ('policies', 'list_v2_policies'): lambda account_id, **kwargs: {'policies': []}})
+            ('policies', 'list_v2_policies'): policy_listing()})
         findings = self.analyze(provider)
         self.assertEqual(sorted(findings['iam-incomplete-data']),
                          ['iam.access_errors.access_groups.reason', 'iam.access_errors.policies.reason',
@@ -926,7 +1269,7 @@ class TestIAMReport(IAMFixtures, unittest.TestCase):
         # run() closes its event loop, and other tests can leave none set
         asyncio.set_event_loop(asyncio.new_event_loop())
         strategy = mock.MagicMock()
-        strategy.authenticate.return_value = IBMCredentials(FakeAuthenticator(SECRET), account_id=ACCOUNT)
+        strategy.authenticate.return_value = IBMCredentials(FakeAuthenticator(SECRET), account_id=ACCOUNT, iam_id=IDENTITY)
         with mock.patch('ScoutSuite.__main__.get_authentication_strategy', return_value=strategy):
             with mock.patch.object(IAMFacade, '_client', lambda facade, name: clients[name]):
                 return run(provider='ibm', ibm_api_key=SECRET, report_dir=report_dir, no_browser=True,

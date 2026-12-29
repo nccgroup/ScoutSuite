@@ -1,9 +1,11 @@
 {
-    "description": "Administrator Policy on All the Resources of the Account, for an Access Group",
-    "rationale": "The Administrator role on all the resources, or on all the services, gives full control of everything in the account, including the access of the other identities. An access group is the right place for it, but its members should be as few as possible, and they should be reviewed.",
-    "remediation": "Replace the policy with policies that give the roles that are needed on the services or the resources that are needed, or keep the members of the access group to the minimum",
+    "description": "Administrator Policy on All the Resources or on All the IAM Services, for an Access Group",
+    "rationale": "The Administrator role on all the resources, on all the services, or on all the IAM account management services (IAM Identity, IAM Access Management, IAM Access Groups and User Management) gives control of the access of the account: it allows to grant access to others, including the Administrator role, and to revoke it. An access group is the right place for it, but its members should be as few as possible, and they should be reviewed.",
+    "remediation": "Replace the policy with policies that give the roles that are needed on the services or the resources that are needed, and keep the identities with Administrator access on all the resources, or on all the IAM account management services, to the minimum",
     "references": [
-        "https://cloud.ibm.com/docs/iam?topic=iam-least-privilege"
+        "https://cloud.ibm.com/docs/iam?topic=iam-least-privilege",
+        "https://cloud.ibm.com/docs/iam?topic=iam-account-services",
+        "https://cloud.ibm.com/docs/iam?topic=iam-iamfaq"
     ],
     "dashboard_name": "Policies",
     "path": "iam.policies.id",
@@ -20,12 +22,7 @@
             "access_group"
         ],
         [
-            "iam.policies.id.administrator",
-            "true",
-            ""
-        ],
-        [
-            "iam.policies.id.all_resources",
+            "iam.policies.id.account_wide_administrator",
             "true",
             ""
         ]

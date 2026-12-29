@@ -3,8 +3,13 @@ from ScoutSuite.providers.ibm.resources.base import IBMResources
 
 ADMINISTRATOR_ROLE_SUFFIX = ':role:Administrator'
 
+# The group of the services of IAM (IAM Identity, Access Management, Access Groups and User Management), which are
+# account management services. Administrator on all of them allows to manage the access of the account.
+IAM_SERVICE_GROUP_ID = 'IAM'
+
 # The attributes of a resource that do not restrict the resources that a policy applies to
 ACCOUNT_WIDE_RESOURCE_ATTRIBUTES = ('accountId', 'serviceType')
+IAM_SERVICES_RESOURCE_ATTRIBUTES = ACCOUNT_WIDE_RESOURCE_ATTRIBUTES + ('service_group_id',)
 
 
 def get_attributes(section):
@@ -60,6 +65,12 @@ def parse_policy(raw_policy):
     subject_attributes = get_attributes(raw_policy.get('subject'))
     resource_attributes = get_attributes(raw_policy.get('resource'))
     resource_tags = get_tags(raw_policy.get('resource'))
+    all_resources = not resource_tags and all(attribute['key'] in ACCOUNT_WIDE_RESOURCE_ATTRIBUTES
+                                              for attribute in resource_attributes)
+    iam_services_only = all(attribute['key'] in IAM_SERVICES_RESOURCE_ATTRIBUTES for attribute in resource_attributes)
+    is_iam_service_group = any(attribute['key'] == 'service_group_id' and attribute['value'] == IAM_SERVICE_GROUP_ID
+                               for attribute in resource_attributes)
+    all_iam_services = not resource_tags and iam_services_only and is_iam_service_group
     subject_type, subject_id = get_subject_type(raw_policy.get('type'), subject_attributes)
     role_ids = [role['role_id'] for role in ((raw_policy.get('control') or {}).get('grant') or {}).get('roles') or []
                 if role.get('role_id')]
@@ -76,14 +87,16 @@ def parse_policy(raw_policy):
         'role_ids': role_ids,
         'administrator': any(role_id.endswith(ADMINISTRATOR_ROLE_SUFFIX) for role_id in role_ids),
         # Resource attributes such as the service or the resource group, and the tags, make a policy narrower
-        'all_resources': not resource_tags and all(attribute['key'] in ACCOUNT_WIDE_RESOURCE_ATTRIBUTES
-                                                   for attribute in resource_attributes),
+        'all_resources': all_resources,
+        'all_iam_services': all_iam_services,
         'resource_attributes': resource_attributes,
         'resource_tags': resource_tags,
         'conditional': bool(raw_policy.get('rule')),
         'created_at': raw_policy.get('created_at'),
         'last_modified_at': raw_policy.get('last_modified_at')
     }
+    # The Administrator role on all the IAM services allows to grant access to others, like on all the resources
+    policy['account_wide_administrator'] = policy['administrator'] and (all_resources or all_iam_services)
     policy['name'] = get_policy_name(policy)
     return policy
 

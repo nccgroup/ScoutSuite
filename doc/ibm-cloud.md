@@ -71,6 +71,28 @@ Core, read-only access. Assign these to the identity that Scout Suite uses, on t
 | IAM policies (including the Public Access policies) | Viewer | IAM Access Management |
 | Users | Viewer | User Management |
 | Account settings (MFA, restriction of API key creation) | Viewer | IAM Identity |
+| **All the policies**, see below | Viewer | **All Account Management services** (`serviceType=platform_service`) |
+| **All the policies**, see below | Viewer | **All Identity and Access enabled services** (`serviceType=service`) |
+
+#### Why Viewer on all the services is needed
+
+The API that lists the policies (`list_v2_policies`) **only returns the policies whose target service the caller can
+view**. It does not fail and does not say that it dropped some: the answer is a complete-looking list, and the run
+ends with exit code 0. With only the four roles above, most of the policies of the account are missing from the
+report, and the findings that depend on them (policies attached to users, administrator policies, policies of the
+Public Access group) do not see them.
+
+The two last roles in the table make the caller able to view every service, so that the list is complete. Give them
+as two separate policies, one for each group of services, on the whole account: a role that is limited by tags or
+conditions, or on a resource group or a single service, does not count. A policy on the account without a type of
+service is not counted either, because what it covers is not confirmed by IBM. Viewer is the lowest role: Operator, Editor and Administrator also count, but are not
+needed. The service roles (such as Reader) do not.
+
+Scout Suite looks up the policies of the identity that runs it, and of the access groups that it belongs to. If they
+do not give Viewer or higher on both groups of services across the account, or if they cannot be read, it records
+`policies` as `possibly_incomplete` (see below). The report is then incomplete, and the other findings must not be
+trusted to be complete. The owner of the account has this access without any policy: for the owner, the lookup raises
+this warning although the list is complete.
 
 Optional access that is **not read-only**. IBM Cloud has no read-only role for it, so Scout Suite works without it
 and reports what is missing:
@@ -92,10 +114,10 @@ exit code 200):
 
 | Access error | When |
 | --- | --- |
-| `policies` | No IAM policy was returned. The API returns an empty list when the identity cannot read the policies. |
+| `policies` | No IAM policy was returned. The API returns an empty list when the identity cannot read the policies. Or, the identity that runs Scout does not have Viewer or higher on both All Account Management services and All Identity and Access enabled services, so the API dropped the policies of the services that it cannot view. Or, its access could not be determined. |
 | `users` | One user, or none, was returned. The API can return only the current user. |
 | `access_groups` | No access group other than Public Access was returned. The API does not return the groups that the identity cannot view. |
-| `public_access_policies` | Public access is enabled, and neither the policies nor the policies of the Public Access group were returned. |
+| `public_access_policies` | Public access is enabled, and neither the policies nor the policies of the Public Access group were returned. Or, public access is enabled or unknown, and the identity that runs Scout does not have Viewer or higher on All Identity and Access enabled services (the policies of the Public Access group are on the services, such as the buckets of Cloud Object Storage), or its access could not be determined: even if some policies were returned. |
 
 **Partial omissions cannot be detected.** If the identity sees some of the users, groups or policies but not all of
 them, the result is not suspicious, and the findings are computed on what was returned, as if it were everything.
@@ -103,9 +125,27 @@ A finding that is not reported does not prove that the account has no such probl
 everything for the scan, and do not take the absence of findings, or a report without access errors, as proof of
 compliance.
 
-The scan was **not validated against a real account yet**. The permissions above come from the IBM Cloud
-documentation, and the behaviour of the MFA status, API key (`scope=account`), and Public Access policy listing calls
-still has to be confirmed.
+If the policies or the access groups of the identity that runs Scout cannot be read, that is recorded as an access error
+too (`identity_policies`, `identity_access_groups`).
+
+#### What was validated against a real account
+
+Confirmed on a real test account:
+
+- the account ID taken from the access token,
+- the pagination of the policies,
+- the listing of the API keys with `scope=account`,
+- the MFA status of each user, with the Administrator role on IAM Identity,
+- the `iam_id` filter of the policies (confirmed for a user).
+
+**Not confirmed yet:**
+
+- the Public Access policies,
+- the policies that are limited by tags or by conditions,
+- the account based MFA,
+- the login with a trusted profile (and its IAM ID, which Scout Suite reads from the token),
+- the lookup of the access groups of the identity that runs Scout (the `iam_id` and `membership_type` of the access
+  groups), and the whole coverage check.
 
 ## IAM service
 
@@ -118,7 +158,7 @@ still has to be confirmed.
 | `access_groups` | The groups, and their members. The members of the public access group are not listed. |
 | `policies` | The IAM policies, with the type of their subject (user, access group, service ID, ...), the roles, the resources and the access management tags. A policy that has tags is not on all the resources. |
 | `public_access_policies` | The policies of the public access group. Only fetched if public access is enabled, or if the setting is unknown. |
-| `api_keys` | The user and service ID API keys of the account: identifiers and dates only. **The key itself is never read or saved.** |
+| `api_keys` | The user and service ID API keys of the account: identifiers and dates only. **The key itself is never read or saved.** The last use of a key is not collected: the list of keys does not return it, and the API only gives it for a single key. |
 | `account_settings` | MFA requirement, restriction of API key creation, and whether public access is enabled. |
 | `access_errors` | What could not be read (or may not have been read, `possibly_incomplete`), why, and the access that is needed. |
 
@@ -135,11 +175,21 @@ are kept and the data is flagged as partial.
 | `iam-api-key-not-rotated` | warning | An enabled API key that is older than 90 days. Expired and disabled keys are not checked. |
 | `iam-api-key-creation-not-restricted` | warning | Every user can create user API keys (service ID keys are not affected). |
 | `iam-policy-attached-to-user` | warning | A policy is assigned directly to a user rather than to an access group. |
-| `iam-policy-account-wide-administrator` | danger | A policy gives the Administrator role on all the resources of the account to a user, a service ID, a trusted profile, or an identity that is not known. |
+| `iam-policy-account-wide-administrator` | danger | A policy gives the Administrator role on all the resources of the account, or on all the IAM account management services, to a user, a service ID, a trusted profile, or an identity that is not known. |
 | `iam-policy-account-wide-administrator-access-group` | warning | The same, to an access group. It also matches legitimate administrator groups, whose members should be reviewed. |
 | `iam-public-access-enabled` | warning | Public access is enabled for the account. |
 | `iam-public-access-group-has-policy` | danger | A policy gives access to the public access group, that is, to anyone. |
 | `iam-incomplete-data` | warning | Some IAM data could not be read, or may not have been (`possibly_incomplete`), so the other findings are incomplete. |
+
+**Administrator on all the IAM account management services** (the `service_group_id` `IAM`, which includes IAM
+Identity, IAM Access Management, IAM Access Groups and User Management) is flagged like Administrator on all the
+resources. The IBM documentation says that this role gives "all administrator role actions for IAM services"
+([Assigning access to account management services](https://cloud.ibm.com/docs/iam?topic=iam-account-services)),
+and that to assign access to account management services one must be Administrator on the specific service or on all
+the account management services, and that the Administrator role delegates the granting and revoking of administrator
+access of the account ([FAQ about IAM](https://cloud.ibm.com/docs/iam?topic=iam-iamfaq)). IAM Access Management
+is the service that holds the policies, so this role allows to grant access to others. The documentation does not say
+it in one sentence for the group of IAM services: this is deduced from the two pages.
 
 References: [MFA](https://cloud.ibm.com/docs/iam?topic=iam-enablemfa),
 [API keys](https://cloud.ibm.com/docs/iam?topic=iam-manapikey),
@@ -158,6 +208,8 @@ References: [MFA](https://cloud.ibm.com/docs/iam?topic=iam-enablemfa),
   belongs to a listed user.
 - There are no findings yet for trusted profiles or service IDs, for unused API keys, or for session and
   expiration settings.
+- When access to the MFA status is denied, the other users are not requested: the denial is the same for all of them.
+  The other errors are retried for each user.
 - A failed call is logged with the exception type and the HTTP status only, never with the message, because the
   message is not known to be free of secrets.
 
