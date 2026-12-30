@@ -80,5 +80,4 @@ pydo >=0.2.0
 ibm-cloud-sdk-core==3.28.0; python_version >= '3.11'
 ibm-platform-services==0.77.1; python_version >= '3.11'
 ibm-vpc==0.36.1; python_version >= '3.11'
-keyprotect==3.0.1; python_version >= '3.11'
 ibm-cos-sdk==2.16.2; python_version >= '3.11'
