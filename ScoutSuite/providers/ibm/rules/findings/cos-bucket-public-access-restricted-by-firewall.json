@@ -1,0 +1,20 @@
+{
+    "description": "Bucket With a Public Access Policy, Restricted by a Firewall",
+    "rationale": "A policy of the Public Access group gives access to the objects of this bucket to anybody, but the firewall of the bucket allows only some addresses, or some network types, and requests from anywhere else are denied whatever the access policies say, including the ones that make the bucket public. The bucket is not reachable by anybody now, but removing or loosening the firewall makes it public, and the policy shows that the bucket was meant to be public.",
+    "remediation": "Remove the policy from the Public Access group if the bucket must not be public, so that a change of the firewall does not expose it.",
+    "references": [
+        "https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-iam-public-access",
+        "https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-setting-a-firewall"
+    ],
+    "dashboard_name": "Buckets",
+    "path": "cos.buckets.id",
+    "conditions": [
+        "and",
+        [
+            "cos.buckets.id.public_restricted_by_firewall",
+            "true",
+            ""
+        ]
+    ],
+    "id_suffix": "public_restricted_by_firewall"
+}

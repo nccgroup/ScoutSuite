@@ -129,6 +129,48 @@
                 "enabled": true,
                 "level": "warning"
             }
+        ],
+        "cos-bucket-public-access.json": [
+            {
+                "enabled": true,
+                "level": "danger"
+            }
+        ],
+        "cos-bucket-public-access-restricted-by-firewall.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "cos-bucket-public-access-not-evaluated.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "cos-bucket-public-acls-not-ignored.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "cos-bucket-no-customer-managed-key.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "cos-bucket-no-data-event-tracking.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "cos-incomplete-data.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
         ]
     }
 }

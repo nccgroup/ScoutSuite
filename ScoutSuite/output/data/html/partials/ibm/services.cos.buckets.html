@@ -1,0 +1,87 @@
+<!-- COS bucket -->
+<script id="services.cos.buckets.partial" type="text/x-handlebars-template">
+  <div id="resource-name" class="list-group-item active">
+    <h4 class="list-group-item-heading">{{name}}</h4>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Information</h4>
+    <div class="list-group-item-text item-margin">Name: <span id="cos.buckets.{{@key}}.name"><samp>{{name}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Instance: <a href="javascript:showObject('services.cos.instances.{{instance_id}}')">{{instance_name}}</a></div>
+    <div class="list-group-item-text item-margin">Location: <span id="cos.buckets.{{@key}}.location"><samp>{{#if location}}{{location}}{{else}}unknown{{/if}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Storage class: <span id="cos.buckets.{{@key}}.storage_class"><samp>{{#if storage_class}}{{storage_class}}{{else}}unknown{{/if}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Location constraint: <span id="cos.buckets.{{@key}}.location_constraint"><samp>{{location_constraint}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Created: <span id="cos.buckets.{{@key}}.created_at"><samp>{{created_at}}</samp></span></div>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Public access through the Public Access group</h4>
+    <div class="list-group-item-text item-margin">Result: <span id="cos.buckets.{{@key}}.public_access_iam"><samp>{{public_access_iam}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Public (not restricted by a firewall): <span id="cos.buckets.{{@key}}.is_public"><samp>{{is_public}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Public, restricted by the firewall: <span id="cos.buckets.{{@key}}.public_restricted_by_firewall"><samp>{{public_restricted_by_firewall}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Anybody can write (also without being able to read, with the Object Writer role): <span id="cos.buckets.{{@key}}.public_write"><samp>{{public_write}}</samp></span></div>
+    <h5>Policies that apply {{> count_badge count=public_access_policies.length}}</h5>
+    <ul>
+      {{#each public_access_policies}}
+      <li class="list-group-item-text">{{this.name}} (<samp>{{this.id}}</samp>)</li>
+      {{/each}}
+    </ul>
+    <h5>Policies that may apply, and were not evaluated {{> count_badge count=public_access_not_evaluated.length}}</h5>
+    <ul>
+      {{#each public_access_not_evaluated}}
+      <li class="list-group-item-text">{{this.name}} (<samp>{{this.id}}</samp>): {{this.reason}}</li>
+      {{/each}}
+    </ul>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Public access control lists (ACLs) of the objects</h4>
+    <div class="list-group-item-text item-margin">Public access block read: <span id="cos.buckets.{{@key}}.public_access_block_read"><samp>{{public_access_block_read}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Public access block set (<samp>false</samp> means that the API answered that the bucket has none): <span id="cos.buckets.{{@key}}.public_access_block_configured"><samp>{{#ifEqual public_access_block_configured true}}true{{else}}{{#ifEqual public_access_block_configured false}}false{{else}}unknown{{/ifEqual}}{{/ifEqual}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Blocks new public ACLs (BlockPublicAcls, does not affect the ones that exist): <span id="cos.buckets.{{@key}}.block_public_acls"><samp>{{#ifEqual block_public_acls true}}true{{else}}{{#ifEqual block_public_acls false}}false{{else}}unknown{{/ifEqual}}{{/ifEqual}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Ignores public ACLs, including the ones that exist (IgnorePublicAcls): <span id="cos.buckets.{{@key}}.ignore_public_acls"><samp>{{#ifEqual ignore_public_acls true}}true{{else}}{{#ifEqual ignore_public_acls false}}false{{else}}unknown{{/ifEqual}}{{/ifEqual}}</samp></span></div>
+    <div class="list-group-item-text item-margin">If the bucket does not ignore public ACLs, an object of the bucket <em>may</em> be public: Scout does not list the objects, so it does not know that one is.</div>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Encryption</h4>
+    <div class="list-group-item-text item-margin">Customer-managed root key (Key Protect or Hyper Protect Crypto Services): <span id="cos.buckets.{{@key}}.customer_managed_key"><samp>{{#ifEqual customer_managed_key true}}true{{else}}{{#ifEqual customer_managed_key false}}false{{else}}unknown{{/ifEqual}}{{/ifEqual}}</samp></span></div>
+    {{#if encryption_key_crn}}
+    <div class="list-group-item-text item-margin">Root key: <span id="cos.buckets.{{@key}}.encryption_key_crn"><samp>{{encryption_key_crn}}</samp></span></div>
+    {{else}}
+    {{#ifEqual customer_managed_key true}}
+    <div class="list-group-item-text item-margin">The bucket has a customer-managed key, and its ID was not returned: the API only returns it to the Manager role.</div>
+    {{/ifEqual}}
+    {{/if}}
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Firewall, activity tracking and metrics</h4>
+    <div class="list-group-item-text item-margin">Settings read: <span id="cos.buckets.{{@key}}.configuration_read"><samp>{{configuration_read}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Firewall: <span id="cos.buckets.{{@key}}.firewall_state"><samp>{{firewall_state}}</samp></span></div>
+    {{#if firewall_needs_manager}}
+    <div class="list-group-item-text item-margin">The API leaves out the firewall when the bucket has none, and also when the identity does not have the Manager role on the instance: the firewall is unknown.</div>
+    {{/if}}
+    <div class="list-group-item-text item-margin">Allowed addresses: <span id="cos.buckets.{{@key}}.firewall_allowed_ips"><samp>{{#each firewall_allowed_ips}}{{this}} {{/each}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Allowed addresses cover all of IPv4 or IPv6, so they restrict nothing: <span id="cos.buckets.{{@key}}.firewall_allowed_ips_cover_all"><samp>{{#ifEqual firewall_state 'unknown'}}unknown{{else}}{{firewall_allowed_ips_cover_all}}{{/ifEqual}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Denied addresses (shown, not used to decide): <span id="cos.buckets.{{@key}}.firewall_denied_ips"><samp>{{#each firewall_denied_ips}}{{this}} {{/each}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Allowed network types: <span id="cos.buckets.{{@key}}.firewall_allowed_network_types"><samp>{{#each firewall_allowed_network_types}}{{this}} {{/each}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Read data events sent: <span id="cos.buckets.{{@key}}.read_data_events"><samp>{{#ifEqual read_data_events true}}true{{else}}{{#ifEqual read_data_events false}}false{{else}}unknown{{/ifEqual}}{{/ifEqual}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Write data events sent: <span id="cos.buckets.{{@key}}.write_data_events"><samp>{{#ifEqual write_data_events true}}true{{else}}{{#ifEqual write_data_events false}}false{{else}}unknown{{/ifEqual}}{{/ifEqual}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Data events tracked (read or write): <span id="cos.buckets.{{@key}}.data_events_tracked"><samp>{{#ifEqual data_events_tracked true}}true{{else}}{{#ifEqual data_events_tracked false}}false{{else}}unknown{{/ifEqual}}{{/ifEqual}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Management events sent: <span id="cos.buckets.{{@key}}.management_events"><samp>{{#ifEqual management_events true}}true{{else}}{{#ifEqual management_events false}}false{{else}}unknown{{/ifEqual}}{{/ifEqual}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Activity Tracker instance: <span id="cos.buckets.{{@key}}.activity_tracker_crn"><samp>{{activity_tracker_crn}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Usage metrics: <span id="cos.buckets.{{@key}}.usage_metrics_enabled"><samp>{{#ifEqual usage_metrics_enabled true}}true{{else}}{{#ifEqual usage_metrics_enabled false}}false{{else}}unknown{{/ifEqual}}{{/ifEqual}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Request metrics: <span id="cos.buckets.{{@key}}.request_metrics_enabled"><samp>{{#ifEqual request_metrics_enabled true}}true{{else}}{{#ifEqual request_metrics_enabled false}}false{{else}}unknown{{/ifEqual}}{{/ifEqual}}</samp></span></div>
+  </div>
+  <div class="list-group-item">
+    <div class="list-group-item-text item-margin"><samp>unknown</samp> means that the setting could not be read, or was not returned: it does not mean that it is off. Public access is evaluated from the policies of the Public Access group and from the public access block of the bucket: an object that is public by its access control list is not seen, because it would take listing the objects. Context-based restrictions, which Scout does not read, may also deny the requests. A firewall that allows only some addresses or networks denies the requests from anywhere else, whatever the access policies say. A bucket whose settings do not have activity tracking does not send data events. Without an Activity Tracker instance, the events go to Event Routing, which Scout does not read. A denied request can come from a missing role, from a firewall of the bucket that blocks the address of Scout, or from a context-based restriction.</div>
+  </div>
+</script>
+
+<script>
+  Handlebars.registerPartial("services.cos.buckets", $("#services\\.cos\\.buckets\\.partial").html());
+</script>
+
+<!-- Single COS bucket template -->
+<script id="single_cos_bucket-template" type="text/x-handlebars-template">
+  {{> modal-template template='services.cos.buckets'}}
+</script>
+<script>
+  var single_cos_bucket_template = Handlebars.compile($("#single_cos_bucket-template").html());
+</script>

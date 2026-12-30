@@ -38,6 +38,22 @@
         }
       }
     },
+    "cos": {
+      "resources": {
+        "instances": {
+          "cols": 2,
+          "path": "services.cos.instances"
+        },
+        "buckets": {
+          "cols": 2,
+          "path": "services.cos.buckets"
+        },
+        "access_errors": {
+          "cols": 2,
+          "path": "services.cos.access_errors"
+        }
+      }
+    },
     "vpc": {
       "resources": {
         "regions": {

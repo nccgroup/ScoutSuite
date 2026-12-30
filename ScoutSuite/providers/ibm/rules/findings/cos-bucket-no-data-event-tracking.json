@@ -1,0 +1,20 @@
+{
+    "description": "Bucket That Does Not Send Data Events",
+    "rationale": "Neither the read nor the write data events of the bucket are sent to Activity Tracker, so the access to the objects (who downloaded, uploaded or deleted them) is not recorded. The management events are not data events and are not considered. The API leaves out the activity tracking of a bucket where it was never configured, so settings that were read and have no activity tracking mean that no data event is sent, and the bucket is reported. A bucket whose settings could not be read is not reported (they are unknown, and are in the incomplete data). Where the events go depends on the Event Routing configuration of the account, which Scout does not read: this finding does not say that the events are recorded when it is not reported.",
+    "remediation": "Enable the read data events and the write data events in the activity tracking of the bucket.",
+    "references": [
+        "https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-at",
+        "https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-at-events"
+    ],
+    "dashboard_name": "Buckets",
+    "path": "cos.buckets.id",
+    "conditions": [
+        "and",
+        [
+            "cos.buckets.id.data_events_tracked",
+            "false",
+            ""
+        ]
+    ],
+    "id_suffix": "data_events_tracked"
+}

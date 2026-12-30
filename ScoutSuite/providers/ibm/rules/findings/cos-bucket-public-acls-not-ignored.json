@@ -1,0 +1,20 @@
+{
+    "description": "Bucket That Does Not Ignore Public Access Control Lists",
+    "rationale": "The public access block of the bucket does not ignore public access control lists (IgnorePublicAcls is false, or the bucket has no public access block), so an object of the bucket may be public: IBM documents that an object that is uploaded with the header x-amz-acl: public-read can be read by anybody, and that this does not depend on the IAM policies. Scout does not list the objects or read their ACLs, so it does not know that an object is public: it is only possible. BlockPublicAcls only stops new public ACLs, and does not affect the ones that exist; IgnorePublicAcls also ignores the ones that exist, so it is the one that is checked. A bucket whose public access block could not be read is not reported (its state is unknown, and is in the incomplete data), and a bucket whose firewall allows only some addresses or networks can still be reached from them. Context-based restrictions, which Scout does not read, may also limit the requests.",
+    "remediation": "Set IgnorePublicAcls (and BlockPublicAcls) in the public access block of the bucket (PutPublicAccessBlock), then check whether an object of the bucket is public by its ACL. Public access through IAM is not affected by it, and is reported by another finding.",
+    "references": [
+        "https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-iam-public-access",
+        "https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-compatibility-api-bucket-operations#compatibility-api-get-block"
+    ],
+    "dashboard_name": "Buckets",
+    "path": "cos.buckets.id",
+    "conditions": [
+        "and",
+        [
+            "cos.buckets.id.ignore_public_acls",
+            "false",
+            ""
+        ]
+    ],
+    "id_suffix": "ignore_public_acls"
+}

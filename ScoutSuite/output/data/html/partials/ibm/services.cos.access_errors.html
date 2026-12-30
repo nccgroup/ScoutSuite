@@ -1,0 +1,34 @@
+
+<!-- Object Storage data that could not be read -->
+<script id="services.cos.access_errors.partial" type="text/x-handlebars-template">
+  <div id="resource-name" class="list-group-item active">
+    <h4 class="list-group-item-heading">{{name}}</h4>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading" id="cos.access_errors.{{@key}}.reason">{{#ifEqual reason 'possibly_incomplete'}}Possibly incomplete data: the checks ran on the data that was returned, their results may be incomplete{{else}}Missing data: the checks that use it were not done{{/ifEqual}}</h4>
+    <div class="list-group-item-text item-margin">Missing: <span id="cos.access_errors.{{@key}}.missing">{{missing}}</span></div>
+    <div class="list-group-item-text item-margin">Reason: <span id="cos.access_errors.{{@key}}.reason_name"><samp>{{reason}}</samp></span></div>
+    {{#if failures}}
+    <div class="list-group-item-text item-margin">HTTP status: <span id="cos.access_errors.{{@key}}.http_status"><samp>{{http_status}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Only part of the data is missing: <span id="cos.access_errors.{{@key}}.partial"><samp>{{partial}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Failed requests: <span id="cos.access_errors.{{@key}}.failures"><samp>{{failures}}</samp></span></div>
+    {{else}}
+    <div class="list-group-item-text item-margin">The API did not return an error. It may have returned less than what exists, because it only returns what this identity can view.</div>
+    {{/if}}
+    {{#if required_access}}
+    <div class="list-group-item-text item-margin">Access needed to read it: <span id="cos.access_errors.{{@key}}.required_access">{{required_access}}</span></div>
+    {{/if}}
+  </div>
+</script>
+
+<script>
+  Handlebars.registerPartial("services.cos.access_errors", $("#services\\.cos\\.access_errors\\.partial").html());
+</script>
+
+<!-- Single COS access error template -->
+<script id="single_cos_access_error-template" type="text/x-handlebars-template">
+  {{> modal-template template='services.cos.access_errors'}}
+</script>
+<script>
+  var single_cos_access_error_template = Handlebars.compile($("#single_cos_access_error-template").html());
+</script>

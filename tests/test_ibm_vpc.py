@@ -240,7 +240,7 @@ class AsyncVPCTestCase(VPCFixtures, unittest.IsolatedAsyncioTestCase):
         self.addCleanup(patcher.stop)
 
     async def fetch_provider(self, regions=None, excluded_regions=None, credentials=None):
-        provider = IBMProvider(credentials=credentials or self.credentials, skipped_services=['iam'])
+        provider = IBMProvider(credentials=credentials or self.credentials, skipped_services=['iam', 'cos'])
         await provider.fetch(regions=regions, excluded_regions=excluded_regions)
         return provider
 
@@ -1364,7 +1364,7 @@ class TestVPCReport(VPCFixtures, unittest.TestCase):
         strategy.authenticate.return_value = self.credentials
         with mock.patch('ScoutSuite.__main__.get_authentication_strategy', return_value=strategy):
             return run(provider='ibm', ibm_api_key=SECRET, report_dir=report_dir, no_browser=True, force_write=True,
-                       quiet=True, skipped_services=['iam'], **kwargs)
+                       quiet=True, skipped_services=['iam', 'cos'], **kwargs)
 
     def read_report(self, report_dir):
         files = [os.path.join(root, name) for root, _, names in os.walk(report_dir) for name in names]

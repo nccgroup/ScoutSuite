@@ -1,6 +1,7 @@
 from ScoutSuite.providers.base.services import BaseServicesConfig
 from ScoutSuite.providers.ibm.authentication_strategy import IBMCredentials
 from ScoutSuite.providers.ibm.facade.base import IBMFacade
+from ScoutSuite.providers.ibm.resources.cos.base import COS
 from ScoutSuite.providers.ibm.resources.iam.base import IAM
 from ScoutSuite.providers.ibm.resources.vpc.base import VPC
 
@@ -19,6 +20,7 @@ class IBMServicesConfig(BaseServicesConfig):
         facade = IBMFacade(credentials)
 
         self.iam = IAM(facade)
+        self.cos = COS(facade)
         self.vpc = VPC(facade)
 
     def _is_provider(self, provider_name):

@@ -1,7 +1,8 @@
 # IBM Cloud
 
 Scout Suite support for IBM Cloud is **alpha**. The provider skeleton (authentication, CLI, report generation) and the
-IAM and VPC services are available so far; services are added one at a time and are documented here as they land.
+IAM, VPC and Cloud Object Storage services are available so far; services are added one at a time and are documented
+here as they land.
 
 ## Requirements
 
@@ -54,7 +55,7 @@ python scout.py ibm --trusted-profile-id Profile-xxxx --vpc-instance
 | Option | Description |
 | --- | --- |
 | `--account-id ID` | Account ID used to name the report. It is read from the access token of the credentials. The option is only used if the token carries no account ID. If it differs from the account of the token, Scout Suite stops with an error. |
-| `-r`, `--regions` / `-xr`, `--exclude-regions` | Regions to scan / to skip. Defaults to the regions that the VPC API lists and the SDK knows. They apply to the regional services (VPC), not to IAM. A name that is not a region that the VPC SDK knows is reported as an error (see [VPC](#vpc-service)). |
+| `-r`, `--regions` / `-xr`, `--exclude-regions` | Regions to scan / to skip. Defaults to the regions that the VPC API lists and the SDK knows. They apply to the regional services (VPC), not to IAM or Cloud Object Storage. A name that is not a region that the VPC SDK knows is reported as an error (see [VPC](#vpc-service)). |
 
 ## Required permissions
 
@@ -205,6 +206,95 @@ finding that is not reported is not a pass**, and a report that has this warning
 | `regions_list` | `error` | The list of regions of the API could not be read (or was empty). The regions of the SDK are read, and the ones that the API does not list may fail. The run ends with exit code 200. |
 | `regions_not_scanned` | `error` | The API lists a region that the SDK does not know, so it was not scanned (update the `ibm-vpc` package). The run ends with exit code 200. |
 | `vpc_access`, `vpc_access_unknown` | `possibly_incomplete` | See above. |
+
+### Cloud Object Storage
+
+Read-only access to Cloud Object Storage, to the Public Access group, and to the account setting that allows public
+access. Scout Suite reads the settings of the buckets, **never the objects and never their list**. Assign this to the
+identity that Scout Suite uses, on the account:
+
+| Data | Role | Service |
+| --- | --- | --- |
+| The instances | Viewer (platform role), on all the resources of the service | Cloud Object Storage |
+| The buckets of an instance | Reader (service role), on all the buckets of the instances | Cloud Object Storage |
+| Encryption of a bucket (HEAD bucket), and whether a customer-managed key is used | Reader (service role) | Cloud Object Storage |
+| The ID (CRN) of the customer-managed key | **Manager** (service role) | Cloud Object Storage |
+| Activity tracking and metrics of a bucket | Reader (service role) | Cloud Object Storage |
+| Firewall of a bucket | **Manager** (service role) | Cloud Object Storage |
+| Public access block of a bucket | **Manager** (service role): a Reader gets 403 | Cloud Object Storage |
+| The Public Access group policies, and the account setting that allows public access | Viewer | IAM Access Groups, and IAM Access Management |
+| **All the policies of the Public Access group**, see below | Viewer | **All Identity and Access enabled services** (`serviceType=service`), as for IAM |
+
+**Which role to give.** The roles of this table were checked on a real account with the role list of IBM and with a
+Reader and a Manager identity:
+
+- **Reader** lists the buckets, and reads the encryption, the activity tracking and the metrics. It is the role to give
+  by default.
+- **Manager** also gives the firewall, the ID of the customer-managed key, and the public access block of the buckets.
+  **It also allows writing** (Manager includes Writer, which includes Reader), so give it only to a dedicated identity,
+  and only if these checks are needed. Scout Suite never writes.
+- No role has the action `cloud-object-storage.resource-configuration.read`: it is not needed.
+
+With only the Reader role, the firewall is `unknown` (the API leaves it out without an error, as it does for a bucket
+that has none: see below), the ID of the key is not known (the bucket is shown as having a customer-managed key, whose ID
+is not returned), and the public access block is `unknown`, so `cos-bucket-public-acls-not-ignored` does not report the
+buckets. The incomplete data says so (`cos_manager_access`, `bucket_public_access_block`). Because the public access
+block is denied to a Reader, **a scan with only the Reader role that finds buckets ends with exit code 200** (an access
+error was handled), not 0.
+
+**Other things can deny the requests, and Scout Suite does not read them.** [Context-based
+restrictions](https://cloud.ibm.com/docs/account?topic=account-context-restrictions-whatis) of the account can deny the
+requests to a bucket independently of its IAM policies and of its firewall (a request must pass both), so a bucket that
+is reported as public may not be reachable. And public access through IAM fails if External Identity Isolation is
+`Limited`: the anonymous requests have no account ID, so they cannot meet the identity-matching requirement of the
+policies (IBM documents this in "Managing public access"). Scout Suite reads neither of them.
+
+The Public Access group policies are policies on Cloud Object Storage, so the policy API only returns the ones whose
+service the identity can view, as for the other services (see
+[Data that is missing without an error](#data-that-is-missing-without-an-error)).
+
+#### Data that may be missing without an error (Cloud Object Storage)
+
+**The list of the instances, the list of the buckets of an instance, and the policies of the Public Access group only
+have what the caller can view, without an error.** They have no total that could be compared with the list, so Scout
+Suite cannot find out that something is missing from the answer. It looks up the policies of the identity that runs it
+(the same lookup as for IAM and VPC, done once), and records:
+
+- `cos_access` (`possibly_incomplete`) unless the policies give Viewer or higher on **all** of Cloud Object Storage (a
+  policy on the service by its name, or on all the Identity and Access enabled services). A policy that is limited by a
+  resource group, an instance, a resource type, tags or a condition does not count.
+- `cos_bucket_access` (`possibly_incomplete`), and `bucket_access` of the instance, unless the policies give Reader,
+  Writer or Manager on all the buckets of the instance (on the service, the instance, its resource group, or all the
+  Identity and Access enabled services). The names of the instances are in the message.
+- `cos_access_unknown` (`possibly_incomplete`) if the policies could not be read, or the identity that runs Scout is not
+  known. The owner of the account has this access without any policy, so for the owner these warnings are raised
+  although the lists are complete.
+
+The `cos-incomplete-data` finding flags them. **A finding that is not reported is not a pass.** Above all, if the
+policies of the Public Access group may not all have been read, a bucket that no policy applies to is **not** reported
+as "not public": its `public_access_iam` is `unknown`, and `cos-bucket-public-access-not-evaluated` reports it.
+
+### Cloud Object Storage access errors
+
+| Access error | Reason | When |
+| --- | --- | --- |
+| `instances` | `access_denied` (HTTP 401 or 403) or `error` | The instances could not be read (all the pages are followed; if a later page fails, the earlier ones are kept and the data is flagged as partial). The run ends with exit code 200. |
+| `buckets_<instance>` | `access_denied` or `error` | The buckets of an instance could not be listed (all the pages are followed). |
+| `bucket_encryption` | `access_denied` or `error` | The encryption of one or more buckets could not be read (`failures` counts them), or the answer was not understood. The bucket has `customer_managed_key` null: it is not known, it is not "no key". |
+| `bucket_configuration` | `access_denied` or `error` | The firewall, activity tracking and metrics of one or more buckets could not be read. The bucket has `configuration_read` false, `firewall_state` `unknown`, and `data_events_tracked` null. |
+| `bucket_public_access_block` | `access_denied` or `error` | The public access block of one or more buckets could not be read (a Reader gets 403: it needs the Manager role), or the answer was not understood (a value that is not `true` or `false`, or a flag that is missing). The bucket has `public_access_block_read` false and `ignore_public_acls` null: it is not known whether it ignores the public ACLs, and it is not reported as not ignoring them. |
+| `bucket_locations` | `error` | A bucket has a location that Scout Suite does not know: it is not read, because a bucket is only read through the endpoint of its location, and the endpoints are the ones in a list. Update Scout Suite. |
+| `public_access_settings` | `access_denied` or `error` | The account setting that allows public access could not be read. The policies are read anyway. |
+| `public_access_policies` | `access_denied` or `error` | The policies of the Public Access group could not be read (or not all of them). No bucket is "not public": they are `unknown`. |
+| `account` | `error` | The account ID is unknown, so the Public Access group cannot be read (use `--account-id`). |
+| `cos_access`, `cos_bucket_access`, `cos_access_unknown` | `possibly_incomplete` | See above. |
+| `cos_manager_access` | `possibly_incomplete` | The identity does not have the Manager role on all the buckets of an instance, or it is not known: a bucket whose firewall was not returned has the firewall `unknown` (the instance has `manager_access` `possibly_incomplete` or `unknown`). |
+
+**A denial does not always mean a missing role.** An access error `access_denied` (HTTP 403) can come from a missing role,
+from a **firewall of the bucket that blocks the address of Scout Suite**, or from a context-based restriction. Seen on a
+real account: with the Reader role, a firewall that blocks the address of Scout Suite makes the configuration, the
+HEAD of the bucket and the public access block fail; with the Manager role, the HEAD and the public access block fail
+(the configuration is read). The messages of the access errors say so.
 
 ## IAM service
 
@@ -423,6 +513,8 @@ Only these facts were seen on a real account:
 - The rules that the API embeds in the lists of security groups and of network ACLs are complete.
 - The `before` chain of the ACL rules matches the order of the API.
 - Floating IPs on the virtual network interfaces of instances.
+- The regions of the SDK that the API does not list for the account are skipped without an error (see "Which regions
+  are read").
 
 **Not confirmed:**
 
@@ -430,6 +522,181 @@ Only these facts were seen on a real account:
 - Network ACLs that are not the default one.
 - IPv6.
 - Protocols other than `any`, `icmp_tcp_udp`, `tcp`, `udp` and `icmp`.
+
+## Cloud Object Storage service
+
+Scout Suite lists the instances of Cloud Object Storage and their buckets, and reads the settings of each bucket: the
+encryption, the firewall, the activity tracking, whether it ignores public ACLs, and whether a policy of the Public
+Access group makes it public. It reads **no object, and no list of objects**.
+
+**Where the requests go.** The buckets are listed, and their encryption and public access block are read, through the Object Storage endpoint
+of the location of the bucket (`https://s3.<location>.cloud-object-storage.appdomain.cloud`, with the locations of
+"Endpoints and storage locations" in a list in the code), and the firewall, activity tracking and metrics through the
+Resource Configuration API (`https://config.cloud-object-storage.cloud.ibm.com/v1`). The token of the identity is only
+sent to these hosts, never to an address that comes from an answer, and a bucket whose location is not in the list is
+not read (`bucket_locations`). No token, API key or HMAC credential is saved in the report: the parameters of an
+instance, which may have HMAC credentials, are not read.
+
+`--regions` and `--exclude-regions` do **not** filter Cloud Object Storage: its instances are global, and a bucket is in
+a location that is not necessarily a region of VPC.
+
+### Collected data
+
+The data is flat: each bucket has its instance.
+
+| Resource | Content |
+| --- | --- |
+| `instances` | The instances (name, CRN, resource group, state), the number of buckets, whether the list of their buckets was read (`bucket_listing`), and whether the identity can view all their buckets (`bucket_access`: `ok`, `possibly_incomplete` or `unknown`). |
+| `buckets` | The buckets: location and storage class (from the `LocationConstraint`), whether a root key of the customer encrypts it (`customer_managed_key`, with the CRN of the key, which only the Manager role receives), the firewall (`firewall_state`: `none`, `restricted` or `unknown`, with the allowed addresses, whether they cover all of IPv4 or IPv6 (`firewall_allowed_ips_cover_all`), the denied addresses (`firewall_denied_ips`) and the network types), the public access block (`public_access_block_read`, `public_access_block_configured`, `block_public_acls`, `ignore_public_acls`), the activity tracking (`read_data_events`, `write_data_events`, `data_events_tracked`), the metrics monitoring, and whether it is public (`public_access_iam`, `is_public`, `public_restricted_by_firewall`, `public_write`, the policies that apply, and the ones that were not evaluated). **What could not be read is null or `unknown`, never false or "not public".** |
+| `access_errors` | What could not be read, or may not have been read (`possibly_incomplete`), why, and the access that is needed. |
+
+### Findings
+
+| Finding | Level | Description |
+| --- | --- | --- |
+| `cos-bucket-public-access` | danger | A policy of the Public Access group gives the objects of the bucket to anybody, with or without an IBM Cloud account, to read them, or only to write them (Object Writer: `public_write` is true), and the firewall does not prevent it (or it could not be read, or its allowed addresses cover all of IPv4 or IPv6). |
+| `cos-bucket-public-access-restricted-by-firewall` | warning | The same, but the firewall allows only some addresses or networks, and denies the other requests whatever the policies say: the bucket is public if the firewall is removed. |
+| `cos-bucket-public-access-not-evaluated` | warning | Scout Suite could not tell if the bucket is public: a policy that may apply has a condition, a role, or a scope that Scout Suite does not understand, or the policies of the Public Access group may not all have been read. |
+| `cos-bucket-public-acls-not-ignored` | warning | The bucket does not ignore public ACLs (`IgnorePublicAcls` is false, or the bucket has no public access block), so an object of the bucket **may** be public through its ACL, which bypasses IAM. Scout Suite does not list the objects: it does not know that one is public. A bucket without a public access block (the API answers 404 `NoSuchPublicAccessBlockConfiguration`) is reported. A bucket whose public access block could not be read (a Reader gets 403) is not reported. |
+| `cos-bucket-no-customer-managed-key` | warning | The bucket is not encrypted with a root key of Key Protect or Hyper Protect Crypto Services. It is encrypted with the keys of IBM, as every bucket is by default. A bucket whose encryption could not be read is not reported here. |
+| `cos-bucket-no-data-event-tracking` | warning | The bucket tracks no data event (read and write) with Activity Tracker. The API leaves out `activity_tracking` for a bucket where it was never configured (also for the Manager role), so settings that were read and do not have it mean that nothing is tracked, and the bucket is reported. A bucket whose settings could not be read is not reported. A bucket for which only one of the two was returned, and it is off, is not reported. |
+| `cos-incomplete-data` | warning | Some data could not be read, or may not have been (`possibly_incomplete`), so the other findings are incomplete. |
+
+### How public access is evaluated
+
+A bucket is public through IAM if a **Public Access group** policy applies to it and gives access to the objects: the
+roles Administrator, Content Reader, Object Reader, Reader, Writer, Object Writer and Manager (the table of roles of
+the IBM documentation is cumulative: Reader includes Content Reader, Writer includes Reader, and Manager includes Writer;
+a policy that gives Writer, Object Writer or Manager also sets `public_write`). **Object Writer** (the role
+`crn:v1:bluemix:public:cloud-object-storage::::serviceRole:ObjectWriter`) can upload but not read: with it, anybody can
+write to the bucket and nobody can read from it, so the bucket is public (`is_public`) with `public_write` true, and
+`cos-bucket-public-access` says that anybody can write. The platform roles Viewer, Editor and Operator manage the
+instance, not the objects.
+
+A policy applies if it is on the bucket, on its instance, on its resource group, on all of Cloud Object Storage, on all
+the Identity and Access enabled services, or on the whole account, in the account of the identity. A policy with
+conditions or a time pattern, access management tags, a resource attribute or an operator that Scout Suite does not
+understand (see below), a role that Scout Suite does not know, or another
+resource type than the bucket, is **not evaluated**: if it may apply to the bucket, the bucket is `unknown` and is
+reported by `cos-bucket-public-access-not-evaluated`, and the policy is listed with the reason. A policy that applies
+makes the bucket public even if another policy was not understood.
+
+**The account setting.** If public access is disabled in the account settings, IBM deletes all the policies of the Public
+Access group, and none can be created, so the buckets are not public through IAM. If the setting could not be read, the
+policies that were read are used. This was taken from the IBM documentation; it says nothing about the effect of the
+setting on the access control lists.
+
+**Wildcards.** IBM documents the operator `stringMatch` in "Using wildcards": the match is case-sensitive, `*` is any
+sequence of zero or more characters, `?` is any one character, and a `*` or `?` that is not a wildcard is written
+`{{*}}` or `{{?}}`. Scout Suite evaluates `stringMatch` **only on the name of the bucket** (the attribute `resource`),
+with these rules: a policy with `dev*` applies to the buckets whose name starts with `dev`, and to no other. A pattern
+with any other `{{` or `}}`, `stringMatch` on another attribute, `stringMatchAnyOf`, `stringEqualsAnyOf` and any other
+operator are **not evaluated** (the IBM documentation of Object Storage does not say that the other attributes support
+them), and the bucket is `unknown` if the policy may apply to it.
+
+**Scout Suite's support of `stringMatch` is only a precaution.** On a real account, IAM refused to create an access
+policy on `cloud-object-storage` with `stringMatch` on the attribute `resource`, in both the v1 and the v2 policy APIs
+(HTTP 400, `invalid_body`: "Operator stringMatch can't be used on attribute resource"). This was tested with a policy for
+a service ID, not for the Public Access group, so a policy like this is not expected to exist. The code that evaluates it
+is kept, in case the API accepts it later, or accepts it for the Public Access group.
+
+**The firewall.** A bucket with a firewall that only allows some addresses, or only some network types, denies the other
+requests, including the public ones. It is `restricted`, and reported by its own finding. If the firewall could not be
+read, the bucket is reported as public. A firewall that allows addresses that together cover all of IPv4 or all of IPv6
+(`0.0.0.0/0`, `::/0`, or `0.0.0.0/1` with `128.0.0.0/1`) restricts nothing: the bucket stays public
+(`firewall_allowed_ips_cover_all` is true). An entry that cannot be parsed never counts as covering everything. Allowed
+network types that leave out `public` restrict the bucket even if the addresses cover everything. The denied addresses
+(`denied_ip`) are collected and shown (`firewall_denied_ips`), and **do not decide the state**: a list that denies some
+addresses leaves the bucket reachable from the others, and a deny list that covers everything is not interpreted. A
+bucket whose firewall could not be read has the state `unknown`, not `none`.
+
+**A firewall that the API does not return.** The Resource Configuration API leaves out `firewall` when the bucket has
+none, **and also when the caller does not have the Manager role**. Scout Suite decides with the policies of the identity
+(as for the Reader role of the buckets):
+
+| What the API returned | The identity | `firewall_state` |
+| --- | --- | --- |
+| A firewall that restricts (allowed addresses that do not cover everything, or network types without `public`) | any | `restricted` |
+| A firewall that restricts nothing (for example `{"allowed_ip": ["0.0.0.0/0"]}`) | any | `none` |
+| No firewall | Manager on all the buckets of the instance | `none` |
+| No firewall | not Manager, or not known | `unknown`, and the access error `cos_manager_access` |
+| The settings could not be read | any | `unknown` |
+
+The API only returns the lists that were set, so a firewall does not need to have both the allowed and the denied
+addresses. The Manager role must be on **all** the buckets of the instance: a policy on a single bucket is not counted.
+The owner of the account has the role without any policy: the policies do not show it, and the state is `unknown`.
+
+**Public ACLs.** IBM documents that an object that is uploaded with the header `x-amz-acl: public-read` can be read by
+anybody, and that this does not depend on the IAM policies. Scout Suite reads the public access block of each bucket
+(`GET /<bucket>?publicAccessBlock`, the action `cloud-object-storage.bucket.get_public_access_block`), which has two
+flags: `BlockPublicAcls` only stops **new** public ACLs and does not affect the ones that exist, and `IgnorePublicAcls`
+also ignores the **existing** ones. A bucket that does not ignore public ACLs is reported by
+`cos-bucket-public-acls-not-ignored`: its objects **may** be public, which Scout Suite does not know, because it does not
+list or read the objects. The public access block does not affect the policies of the Public Access group. If the block
+could not be read, `ignore_public_acls` is null (unknown) and the bucket is in the incomplete data, not in the finding.
+A bucket that has no block answers 404 with the error code `NoSuchPublicAccessBlockConfiguration` (confirmed on a real
+account, with the Manager role): it ignores no ACL. A Reader gets 403, so the Manager role is needed. Any other error, or
+an answer that is not understood, is unknown. The SDK reads the value
+`True` as false (it only knows `true`), and the IBM documentation writes `True` in its example, so Scout Suite reads
+the flags as they were received (a real account answered with the lowercase `true`).
+
+### Limitations
+
+- **Only the policies of the Public Access group, and the public access block, are evaluated.** The access control
+  lists of the objects are not read: it would take listing the objects, so a bucket that does not ignore public ACLs
+  **may** have public objects, and one that does is not shown to be private. The ACL of a bucket is not read either: its
+  actions are marked as deprecated, and the IBM documentation does not give the groups of the ACLs that mean
+  "everybody". **A bucket that is not reported has not been shown to be private.**
+- Context-based restrictions, and External Identity Isolation, are not read: they can deny public requests that the
+  findings report as possible (see the permissions).
+- External Identity Isolation is not read. The policies for a user, a service ID or a trusted profile are not public
+  access, and are not evaluated.
+- The versioning, the retention, the expiration and the replication of the buckets are not read: their answers when
+  nothing is set are not documented, and no finding uses them.
+- A customer-managed key is only seen on the bucket. SSE-C is chosen for each object, and cannot be seen.
+- Where the data events go is not checked: a bucket without an Activity Tracker CRN sends them to Event Routing, which
+  Scout Suite does not read. The finding only uses the flags that the Resource Configuration API returns.
+- Buckets of the classic infrastructure Object Storage (Softlayer) are not read.
+- The list of the buckets of all the locations is read from one endpoint (`us`), which lists the buckets of all the
+  locations (confirmed on a real account). A truncated page has no `NextMarker`: the last name of the page is used as
+  the marker of the next one.
+- The pages of the lists are not a snapshot, and the lists have no total, so what is missing cannot be seen from the
+  answer (see above).
+- A failed call is logged with the exception type and the HTTP status only, never with the message.
+
+### Cloud Object Storage: confirmed and not confirmed against a real account
+
+The names of the fields and the values were taken from the SDKs (`ibm-cos-sdk` 2.16.2, `ibm-platform-services`) and from
+the IBM documentation, and the code is tested with fake clients, and, for the Object Storage client, with the real SDK
+and a network that is replaced (the tests fail on any connection that is not to localhost). The test data follows what
+a real account answered, as it was described, to an identity with the Reader role and to one with the Manager role.
+
+Confirmed on a real account:
+
+- The `us` endpoint lists the buckets of all the locations, and a truncated page has no `NextMarker`.
+- The Resource Configuration API leaves out `activity_tracking` for a bucket where it was never configured (also for the
+  Manager role), and leaves out `firewall` for a bucket that has none, and for a caller without the Manager role.
+- Only the Manager role receives the CRN of the key, in the header `ibm-sse-kp-customer-root-key-crn`. The header
+  `ibm-sse-kp-crk-id` was not returned. The header `ibm-sse-kp-enabled` was the lowercase `true`.
+- A bucket without a public access block answers 404 `NoSuchPublicAccessBlockConfiguration`, and a Reader gets 403.
+- A bucket firewall that blocks the address of Scout Suite answers 403.
+- When the activity tracking of a bucket is set in any way, the API returns both `read_data_events` and
+  `write_data_events`, with `false` for the one that was not set.
+- A firewall that only has denied addresses is returned with only the `denied_ip` list (no `allowed_ip` and no
+  `allowed_network_type`). Scout Suite reads it as `none`, because `denied_ip` does not decide the state.
+- IAM refuses `stringMatch` on the attribute `resource` of a `cloud-object-storage` policy (HTTP 400, `invalid_body`), in
+  the v1 and v2 policy APIs. This was tested with a policy for a service ID, not for the Public Access group.
+- With only the Reader role, a scan that finds buckets ends with exit code 200, because the public access block is denied
+  (and the firewall is `unknown`: see "Which role to give").
+- The ID of the role Object Writer, and what the roles give (see the permissions).
+
+**Not confirmed:**
+
+- Whether IAM also refuses `stringMatch` on `resource` for a policy of the Public Access group (it was only tested with
+  a policy for a service ID).
+- The Public Access policies themselves (a policy of the group on a bucket, and what the API lists).
+- The answer of the instance list when the account has no instance, and the lists that the identity cannot view.
+- The effect of the account setting on the ACLs.
 
 ## Dependencies
 
@@ -441,5 +708,5 @@ deviations from the usual "latest stable version" policy are deliberate:
   can be installed together.
 - `ibm-cos-sdk` 2.16.2 is IBM's official Cloud Object Storage SDK; its latest release is older than six months.
 - `ibm-cos-sdk-config` is **not** used: its latest release (2.2.0) is a source distribution whose `setup.py` imports
-  `pkg_resources`, so it cannot be installed with current setuptools. Cloud Object Storage bucket configuration will
-  be read through the Resource Configuration REST API instead.
+  `pkg_resources`, so it cannot be installed with current setuptools. Cloud Object Storage bucket configuration is
+  read through the Resource Configuration REST API instead.

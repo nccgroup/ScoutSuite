@@ -1,4 +1,5 @@
 from ScoutSuite.providers.ibm.authentication_strategy import IBMCredentials
+from ScoutSuite.providers.ibm.facade.cos import COSFacade
 from ScoutSuite.providers.ibm.facade.iam import IAMFacade
 from ScoutSuite.providers.ibm.facade.vpc import VPCFacade
 
@@ -15,4 +16,5 @@ class IBMFacade:
     def __init__(self, credentials: IBMCredentials):
         self._credentials = credentials
         self.iam = IAMFacade(credentials)
+        self.cos = COSFacade(credentials)
         self.vpc = VPCFacade(credentials)
