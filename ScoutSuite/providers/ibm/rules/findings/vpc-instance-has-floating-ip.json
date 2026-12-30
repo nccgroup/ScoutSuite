@@ -1,0 +1,20 @@
+{
+    "description": "Instance Has a Floating IP",
+    "rationale": "A floating IP makes the instance reachable from the Internet, in both directions, on the ports that its security groups and the network ACL of its subnet allow. The floating IP can be attached to a network interface of the instance or to a virtual network interface of one of its network attachments. A public gateway, that gives outbound access only, is not reported.",
+    "remediation": "Remove the floating IP if the instance does not need to be reachable from the Internet, and use a load balancer, a VPN or a bastion host for the access that is needed. Otherwise check the rules of its security groups.",
+    "references": [
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-fip-about",
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-about-public-gateways"
+    ],
+    "dashboard_name": "Instances",
+    "path": "vpc.instances.id",
+    "conditions": [
+        "and",
+        [
+            "vpc.instances.id.has_floating_ip",
+            "true",
+            ""
+        ]
+    ],
+    "id_suffix": "has_floating_ip"
+}

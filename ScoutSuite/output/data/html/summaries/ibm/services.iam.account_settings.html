@@ -1,0 +1,21 @@
+<!-- IAM account settings -->
+<script id="services.iam.account_settings.details.template" type="text/x-handlebars-template">
+    <div class="list-group" id="services.iam.account_settings.details">
+        <div class="list-group" id="services.iam.account_settings.view">
+            <div class="list-group-item active">
+                <h4 class="list-group-item-heading">Account settings</h4>
+            </div>
+            <div class="list-group-item">
+                <div class="list-group-item-text item-margin">Required MFA: <span id="iam.account_settings.mfa"><samp>{{items.mfa}}</samp></span></div>
+                <div class="list-group-item-text item-margin">Creation of user API keys: <span id="iam.account_settings.restrict_create_platform_apikey"><samp>{{items.restrict_create_platform_apikey}}</samp></span></div>
+                <div class="list-group-item-text item-margin">Creation of service IDs: <span id="iam.account_settings.restrict_create_service_id"><samp>{{items.restrict_create_service_id}}</samp></span></div>
+                <div class="list-group-item-text item-margin">Public access enabled: <span id="iam.account_settings.public_access_enabled"><samp>{{items.public_access_enabled}}</samp></span></div>
+                <div class="list-group-item-text item-margin">Session expiration (seconds): <span id="iam.account_settings.session_expiration_in_seconds"><samp>{{items.session_expiration_in_seconds}}</samp></span></div>
+                <div class="list-group-item-text item-margin">Session invalidation (seconds): <span id="iam.account_settings.session_invalidation_in_seconds"><samp>{{items.session_invalidation_in_seconds}}</samp></span></div>
+                <div class="list-group-item-text item-margin">Maximum sessions per identity: <span id="iam.account_settings.max_sessions_per_identity"><samp>{{items.max_sessions_per_identity}}</samp></span></div>
+                <div class="list-group-item-text item-margin">Allowed IP addresses: <span id="iam.account_settings.allowed_ip_addresses"><samp>{{items.allowed_ip_addresses}}</samp></span></div>
+                <div class="list-group-item-text item-margin">Restricted visibility of the user list: <span id="iam.account_settings.restrict_user_list_visibility"><samp>{{items.restrict_user_list_visibility}}</samp></span></div>
+            </div>
+        </div>
+    </div>
+</script>

@@ -1,0 +1,60 @@
+<!-- VPC network ACL -->
+<script id="services.vpc.network_acls.partial" type="text/x-handlebars-template">
+  <div id="resource-name" class="list-group-item active">
+    <h4 class="list-group-item-heading">{{name}}</h4>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Information</h4>
+    <div class="list-group-item-text item-margin">Name: <span id="vpc.network_acls.{{@key}}.name">{{name}}</span></div>
+    <div class="list-group-item-text item-margin">ID: <span id="vpc.network_acls.{{@key}}.id"><samp>{{id}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Region: <span id="vpc.network_acls.{{@key}}.region"><samp>{{region}}</samp></span></div>
+    {{#if vpc_id}}
+    <div class="list-group-item-text item-margin">VPC: <a href="javascript:showObject('services.vpc.vpcs.{{vpc_id}}')">{{vpc_name}}</a></div>
+    {{/if}}
+    <div class="list-group-item-text item-margin">Default network ACL of the VPC: <span id="vpc.network_acls.{{@key}}.is_default"><samp>{{is_default}}</samp></span></div>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Traffic from the Internet (0.0.0.0/0) that the rules let in, in the order of the rules</h4>
+    {{#if internet_exposure.evaluated}}
+    <div class="list-group-item-text item-margin">Any inbound rule from the Internet: <span id="vpc.network_acls.{{@key}}.internet_exposure.inbound_from_internet"><samp>{{internet_exposure.inbound_from_internet}}</samp></span></div>
+    <div class="list-group-item-text item-margin">All the ports, or all the protocols: <span id="vpc.network_acls.{{@key}}.internet_exposure.all"><samp>{{internet_exposure.all}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Sensitive ports: <span id="vpc.network_acls.{{@key}}.internet_exposure.sensitive_ports"><samp>{{#each internet_exposure.sensitive_ports}}{{this}} {{else}}none{{/each}}</samp></span></div>
+    {{else}}
+    <div class="list-group-item-text item-margin">Not evaluated: the rules could not be understood, or their order is not known.</div>
+    {{/if}}
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Subnets {{> count_badge count=subnets.length}}</h4>
+    <ul>
+      {{#each subnets}}
+      <li class="list-group-item-text"><a href="javascript:showObject('services.vpc.subnets.{{this.id}}')">{{this.name}}</a></li>
+      {{/each}}
+    </ul>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Rules, in the order in which they are evaluated {{> count_badge count=rules_count}}</h4>
+    <ul>
+      {{#each rules}}
+      <li class="list-group-item-text">
+        <span id="vpc.network_acls.{{@../key}}.rules.{{@key}}">{{this.order}}. <samp>{{this.action}} {{this.direction}} {{this.protocol}} {{this.ports}}</samp>
+        from <samp>{{this.source}}</samp> to <samp>{{this.destination}}</samp>
+        {{#ifEqual this.internet_ingress 'allowed'}}<strong>lets in traffic from the Internet</strong>{{/ifEqual}}
+        {{#ifEqual this.internet_ingress 'never_matches'}}<strong>never matches: the rules before it match first</strong>{{/ifEqual}}</span>
+      </li>
+      {{/each}}
+    </ul>
+    <div class="list-group-item-text item-margin">The first rule that matches a packet decides, the following ones are not evaluated. Without a rule, no traffic is allowed. The rules are stateless: the answers need a rule too.</div>
+  </div>
+</script>
+
+<script>
+  Handlebars.registerPartial("services.vpc.network_acls", $("#services\\.vpc\\.network_acls\\.partial").html());
+</script>
+
+<!-- Single VPC network ACL template -->
+<script id="single_vpc_network_acl-template" type="text/x-handlebars-template">
+  {{> modal-template template='services.vpc.network_acls'}}
+</script>
+<script>
+  var single_vpc_network_acl_template = Handlebars.compile($("#single_vpc_network_acl-template").html());
+</script>

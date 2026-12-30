@@ -1,0 +1,32 @@
+
+<!-- IAM data that could not be read -->
+<script id="services.iam.access_errors.partial" type="text/x-handlebars-template">
+  <div id="resource-name" class="list-group-item active">
+    <h4 class="list-group-item-heading">{{name}}</h4>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading" id="iam.access_errors.{{@key}}.reason">{{#ifEqual reason 'possibly_incomplete'}}Possibly incomplete data: the checks ran on the data that was returned, their results may be incomplete{{else}}Missing data: the checks that use it were not done{{/ifEqual}}</h4>
+    <div class="list-group-item-text item-margin">Missing: <span id="iam.access_errors.{{@key}}.missing">{{missing}}</span></div>
+    <div class="list-group-item-text item-margin">Reason: <span id="iam.access_errors.{{@key}}.reason_name"><samp>{{reason}}</samp></span></div>
+    {{#if failures}}
+    <div class="list-group-item-text item-margin">HTTP status: <span id="iam.access_errors.{{@key}}.http_status"><samp>{{http_status}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Only part of the data is missing: <span id="iam.access_errors.{{@key}}.partial"><samp>{{partial}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Failed requests: <span id="iam.access_errors.{{@key}}.failures"><samp>{{failures}}</samp></span></div>
+    {{else}}
+    <div class="list-group-item-text item-margin">The API did not return an error. It returned nothing, or too little, which is suspicious: the data may not be readable by this identity.</div>
+    {{/if}}
+    <div class="list-group-item-text item-margin">Access needed to read it: <span id="iam.access_errors.{{@key}}.required_access">{{required_access}}</span></div>
+  </div>
+</script>
+
+<script>
+  Handlebars.registerPartial("services.iam.access_errors", $("#services\\.iam\\.access_errors\\.partial").html());
+</script>
+
+<!-- Single IAM access error template -->
+<script id="single_iam_access_error-template" type="text/x-handlebars-template">
+  {{> modal-template template='services.iam.access_errors'}}
+</script>
+<script>
+  var single_iam_access_error_template = Handlebars.compile($("#single_iam_access_error-template").html());
+</script>

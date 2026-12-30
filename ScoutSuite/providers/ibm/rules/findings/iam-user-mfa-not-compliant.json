@@ -1,0 +1,24 @@
+{
+    "description": "User Who Does Not Comply With the MFA Requirement",
+    "rationale": "The user is required to use multifactor authentication but has not set it up, so the user does not use it, or cannot log in. If the requirement is not complied with, the account is not protected as intended.",
+    "remediation": "Ask the user to set up the MFA method that is required, in Manage > Access (IAM) > Users",
+    "references": [
+        "https://cloud.ibm.com/docs/iam?topic=iam-enablemfa"
+    ],
+    "dashboard_name": "Users",
+    "path": "iam.user_mfa.id",
+    "conditions": [
+        "and",
+        [
+            "iam.user_mfa.id.enforced",
+            "true",
+            ""
+        ],
+        [
+            "iam.user_mfa.id.complies",
+            "false",
+            ""
+        ]
+    ],
+    "id_suffix": "complies"
+}

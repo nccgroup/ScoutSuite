@@ -1,0 +1,21 @@
+{
+    "description": "Bucket Without a Customer-Managed Encryption Key",
+    "rationale": "The bucket is encrypted with the keys of IBM, as every bucket is. It has no root key of Key Protect or Hyper Protect Crypto Services that the customer manages and can revoke. A bucket whose encryption could not be read is not reported. Objects can be encrypted with a key that the client provides (SSE-C), which cannot be seen without listing the objects, and is not checked.",
+    "remediation": "Create the bucket with a root key of Key Protect or Hyper Protect Crypto Services if the data requires a customer-managed key: the encryption of an existing bucket cannot be changed, so the data must be copied to a new bucket.",
+    "references": [
+        "https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-encryption",
+        "https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-kp",
+        "https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-hpcs"
+    ],
+    "dashboard_name": "Buckets",
+    "path": "cos.buckets.id",
+    "conditions": [
+        "and",
+        [
+            "cos.buckets.id.customer_managed_key",
+            "false",
+            ""
+        ]
+    ],
+    "id_suffix": "customer_managed_key"
+}

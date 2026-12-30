@@ -1,0 +1,37 @@
+<!-- COS instance -->
+<script id="services.cos.instances.partial" type="text/x-handlebars-template">
+  <div id="resource-name" class="list-group-item active">
+    <h4 class="list-group-item-heading">{{name}}</h4>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Information</h4>
+    <div class="list-group-item-text item-margin">Name: <span id="cos.instances.{{@key}}.name">{{name}}</span></div>
+    <div class="list-group-item-text item-margin">ID: <span id="cos.instances.{{@key}}.id"><samp>{{id}}</samp></span></div>
+    <div class="list-group-item-text item-margin">CRN: <span id="cos.instances.{{@key}}.crn"><samp>{{crn}}</samp></span></div>
+    <div class="list-group-item-text item-margin">State: <span id="cos.instances.{{@key}}.state"><samp>{{state}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Resource group ID: <span id="cos.instances.{{@key}}.resource_group_id"><samp>{{resource_group_id}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Created: <span id="cos.instances.{{@key}}.created_at"><samp>{{created_at}}</samp></span></div>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Buckets</h4>
+    <div class="list-group-item-text item-margin">Buckets read: <span id="cos.instances.{{@key}}.buckets_count"><samp>{{buckets_count}}</samp></span></div>
+    <div class="list-group-item-text item-margin">List of the buckets: <span id="cos.instances.{{@key}}.bucket_listing"><samp>{{bucket_listing}}</samp></span></div>
+    <div class="list-group-item-text item-margin">The identity can view all the buckets: <span id="cos.instances.{{@key}}.bucket_access"><samp>{{bucket_access}}</samp></span></div>
+    <div class="list-group-item-text item-margin">The identity has the Manager role on all the buckets (needed for the firewall, the ID of the key and the public access block): <span id="cos.instances.{{@key}}.manager_access"><samp>{{manager_access}}</samp></span></div>
+  </div>
+  <div class="list-group-item">
+    <div class="list-group-item-text item-margin">The list of the buckets only has the buckets that the identity that runs Scout can view, and the API does not say when it leaves some out. <samp>ok</samp>: the identity has the Reader role, or a higher one, on all the buckets of the instance. <samp>possibly_incomplete</samp>: it does not, so buckets may be missing. <samp>unknown</samp>: the access of the identity could not be determined. The same values are used for the Manager role.</div>
+  </div>
+</script>
+
+<script>
+  Handlebars.registerPartial("services.cos.instances", $("#services\\.cos\\.instances\\.partial").html());
+</script>
+
+<!-- Single COS instance template -->
+<script id="single_cos_instance-template" type="text/x-handlebars-template">
+  {{> modal-template template='services.cos.instances'}}
+</script>
+<script>
+  var single_cos_instance_template = Handlebars.compile($("#single_cos_instance-template").html());
+</script>

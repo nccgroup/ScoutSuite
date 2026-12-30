@@ -15,3 +15,5 @@ recursive-include ScoutSuite/providers/oci *
 recursive-include ScoutSuite/providers/oci/rules *
 recursive-include ScoutSuite/providers/kubernetes *
 recursive-include ScoutSuite/providers/kubernetes/rules *
+recursive-include ScoutSuite/providers/ibm *
+recursive-include ScoutSuite/providers/ibm/rules *

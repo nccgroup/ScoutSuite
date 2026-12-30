@@ -1,0 +1,20 @@
+{
+    "description": "Network ACL Allows All the Ports, From the Internet",
+    "rationale": "An allow rule that matches all the protocols, or all the ports of TCP or UDP, or all the ICMP types, with the Internet (0.0.0.0/0) as the source, takes effect for all the subnets of the ACL. Network ACL rules are stateless and are evaluated in order, the first rule that matches decides; an allow rule that is preceded by a deny rule that matches the same traffic is not reported. The traffic is also filtered by the security groups, so this is a warning and not a danger.",
+    "remediation": "Replace the rule with rules that allow only the ports and the sources that are needed, or add deny rules before it. Remember that the ACL is stateless: the replies need their own rule.",
+    "references": [
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-using-acls",
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-security-in-your-vpc"
+    ],
+    "dashboard_name": "Network ACLs",
+    "path": "vpc.network_acls.id",
+    "conditions": [
+        "and",
+        [
+            "vpc.network_acls.id.internet_exposure.all",
+            "true",
+            ""
+        ]
+    ],
+    "id_suffix": "internet_exposure.all"
+}

@@ -1,0 +1,19 @@
+{
+    "description": "Security Group Is Not Used",
+    "rationale": "A security group that is not attached to any resource, and is not the default security group of its VPC, is not needed, and its rules can be forgotten and then used by mistake.",
+    "remediation": "Delete the security group if it is not needed.",
+    "references": [
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-using-security-groups"
+    ],
+    "dashboard_name": "Security groups",
+    "path": "vpc.security_groups.id",
+    "conditions": [
+        "and",
+        [
+            "vpc.security_groups.id.unused",
+            "true",
+            ""
+        ]
+    ],
+    "id_suffix": "unused"
+}

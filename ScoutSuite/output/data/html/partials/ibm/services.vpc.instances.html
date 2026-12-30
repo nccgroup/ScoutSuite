@@ -1,0 +1,55 @@
+<!-- VPC virtual server instance -->
+<script id="services.vpc.instances.partial" type="text/x-handlebars-template">
+  <div id="resource-name" class="list-group-item active">
+    <h4 class="list-group-item-heading">{{name}}</h4>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Information</h4>
+    <div class="list-group-item-text item-margin">Name: <span id="vpc.instances.{{@key}}.name">{{name}}</span></div>
+    <div class="list-group-item-text item-margin">ID: <span id="vpc.instances.{{@key}}.id"><samp>{{id}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Region: <span id="vpc.instances.{{@key}}.region"><samp>{{region}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Zone: <span id="vpc.instances.{{@key}}.zone"><samp>{{zone}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Status: <span id="vpc.instances.{{@key}}.status"><samp>{{status}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Profile: <span id="vpc.instances.{{@key}}.profile"><samp>{{profile}}</samp></span></div>
+    {{#if vpc_id}}
+    <div class="list-group-item-text item-margin">VPC: <a href="javascript:showObject('services.vpc.vpcs.{{vpc_id}}')">{{vpc_name}}</a></div>
+    {{/if}}
+    <div class="list-group-item-text item-margin">Has a floating IP (reachable from the Internet): <span id="vpc.instances.{{@key}}.has_floating_ip"><samp>{{has_floating_ip}}</samp></span></div>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Floating IPs {{> count_badge count=floating_ips.length}}</h4>
+    <ul>
+      {{#each floating_ips}}
+      <li class="list-group-item-text"><a href="javascript:showObject('services.vpc.floating_ips.{{this.id}}')">{{this.address}}</a> ({{this.name}})</li>
+      {{/each}}
+    </ul>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Security groups {{> count_badge count=security_groups.length}}</h4>
+    <ul>
+      {{#each security_groups}}
+      <li class="list-group-item-text"><a href="javascript:showObject('services.vpc.security_groups.{{this.id}}')">{{this.name}}</a></li>
+      {{/each}}
+    </ul>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Network interfaces {{> count_badge count=network_interfaces.length}}</h4>
+    <ul>
+      {{#each network_interfaces}}
+      <li class="list-group-item-text">{{this.name}} (<samp>{{this.id}}</samp>), private IP <samp>{{this.private_ip}}</samp>, <a href="javascript:showObject('services.vpc.subnets.{{this.subnet_id}}')">subnet</a></li>
+      {{/each}}
+    </ul>
+  </div>
+</script>
+
+<script>
+  Handlebars.registerPartial("services.vpc.instances", $("#services\\.vpc\\.instances\\.partial").html());
+</script>
+
+<!-- Single VPC virtual server instance template -->
+<script id="single_vpc_instance-template" type="text/x-handlebars-template">
+  {{> modal-template template='services.vpc.instances'}}
+</script>
+<script>
+  var single_vpc_instance_template = Handlebars.compile($("#single_vpc_instance-template").html());
+</script>

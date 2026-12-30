@@ -1,0 +1,19 @@
+{
+    "description": "Policy That Gives Public Access",
+    "rationale": "A policy that is assigned to the Public Access group gives the access to anybody, whether they are members of the account or not, without authentication.",
+    "remediation": "Delete the policy unless the resources are intended to be public. Public access policies are currently only supported for Cloud Object Storage buckets.",
+    "references": [
+        "https://cloud.ibm.com/docs/account?topic=account-public"
+    ],
+    "dashboard_name": "Public access",
+    "path": "iam.public_access_policies.id",
+    "conditions": [
+        "and",
+        [
+            "iam.public_access_policies.id.roles",
+            "notNull",
+            ""
+        ]
+    ],
+    "id_suffix": "policy"
+}

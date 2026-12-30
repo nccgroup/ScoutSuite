@@ -1,0 +1,98 @@
+{
+  "security": {
+    "iam": {
+      "resources": {
+        "users": {
+          "cols": 2,
+          "path": "services.iam.users"
+        },
+        "user_mfa": {
+          "cols": 2,
+          "path": "services.iam.user_mfa"
+        },
+        "access_groups": {
+          "cols": 2,
+          "path": "services.iam.access_groups"
+        },
+        "policies": {
+          "cols": 2,
+          "path": "services.iam.policies"
+        },
+        "public_access_policies": {
+          "cols": 2,
+          "path": "services.iam.public_access_policies"
+        },
+        "api_keys": {
+          "cols": 2,
+          "path": "services.iam.api_keys"
+        },
+        "access_errors": {
+          "cols": 2,
+          "path": "services.iam.access_errors"
+        }
+      },
+      "summaries": {
+        "account_settings": {
+          "cols": 1,
+          "path": "services.iam.account_settings"
+        }
+      }
+    },
+    "cos": {
+      "resources": {
+        "instances": {
+          "cols": 2,
+          "path": "services.cos.instances"
+        },
+        "buckets": {
+          "cols": 2,
+          "path": "services.cos.buckets"
+        },
+        "access_errors": {
+          "cols": 2,
+          "path": "services.cos.access_errors"
+        }
+      }
+    },
+    "vpc": {
+      "resources": {
+        "regions": {
+          "cols": 2,
+          "path": "services.vpc.regions"
+        },
+        "vpcs": {
+          "cols": 2,
+          "path": "services.vpc.vpcs"
+        },
+        "subnets": {
+          "cols": 2,
+          "path": "services.vpc.subnets"
+        },
+        "security_groups": {
+          "cols": 2,
+          "path": "services.vpc.security_groups"
+        },
+        "network_acls": {
+          "cols": 2,
+          "path": "services.vpc.network_acls"
+        },
+        "instances": {
+          "cols": 2,
+          "path": "services.vpc.instances"
+        },
+        "floating_ips": {
+          "cols": 2,
+          "path": "services.vpc.floating_ips"
+        },
+        "public_gateways": {
+          "cols": 2,
+          "path": "services.vpc.public_gateways"
+        },
+        "access_errors": {
+          "cols": 2,
+          "path": "services.vpc.access_errors"
+        }
+      }
+    }
+  }
+}

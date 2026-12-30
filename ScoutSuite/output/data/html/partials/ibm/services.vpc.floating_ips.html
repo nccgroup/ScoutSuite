@@ -1,0 +1,41 @@
+<!-- VPC floating IP -->
+<script id="services.vpc.floating_ips.partial" type="text/x-handlebars-template">
+  <div id="resource-name" class="list-group-item active">
+    <h4 class="list-group-item-heading">{{name}}</h4>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Information</h4>
+    <div class="list-group-item-text item-margin">Name: <span id="vpc.floating_ips.{{@key}}.name">{{name}}</span></div>
+    <div class="list-group-item-text item-margin">ID: <span id="vpc.floating_ips.{{@key}}.id"><samp>{{id}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Address: <span id="vpc.floating_ips.{{@key}}.address"><samp>{{address}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Region: <span id="vpc.floating_ips.{{@key}}.region"><samp>{{region}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Zone: <span id="vpc.floating_ips.{{@key}}.zone"><samp>{{zone}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Status: <span id="vpc.floating_ips.{{@key}}.status"><samp>{{status}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Attached to a: <span id="vpc.floating_ips.{{@key}}.target_type"><samp>{{target_type}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Attached to: <span id="vpc.floating_ips.{{@key}}.target_name">{{target_name}}</span></div>
+    {{#if instance_id}}
+    <div class="list-group-item-text item-margin">Virtual server instance: <a href="javascript:showObject('services.vpc.instances.{{instance_id}}')">{{instance_name}}</a></div>
+    {{/if}}
+    {{#ifEqual owner_status 'not_an_instance'}}
+    <div class="list-group-item-text item-margin">Owner: <span id="vpc.floating_ips.{{@key}}.unlinked"><strong>not an instance that was read</strong></span> (a bare metal server, or an instance that the identity cannot view)</div>
+    {{/ifEqual}}
+    {{#ifEqual owner_status 'unknown'}}
+    <div class="list-group-item-text item-margin">Owner: <span id="vpc.floating_ips.{{@key}}.unlinked"><strong>unknown</strong></span>: the instances of the region could not be read</div>
+    {{/ifEqual}}
+  </div>
+  <div class="list-group-item">
+    <div class="list-group-item-text item-margin">A floating IP of a network interface, or of a virtual network interface, of an instance makes it reachable from the Internet. The one of a public gateway only gives outbound access.</div>
+  </div>
+</script>
+
+<script>
+  Handlebars.registerPartial("services.vpc.floating_ips", $("#services\\.vpc\\.floating_ips\\.partial").html());
+</script>
+
+<!-- Single VPC floating IP template -->
+<script id="single_vpc_floating_ip-template" type="text/x-handlebars-template">
+  {{> modal-template template='services.vpc.floating_ips'}}
+</script>
+<script>
+  var single_vpc_floating_ip_template = Handlebars.compile($("#single_vpc_floating_ip-template").html());
+</script>

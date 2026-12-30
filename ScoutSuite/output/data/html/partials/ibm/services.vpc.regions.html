@@ -1,0 +1,32 @@
+<!-- VPC region -->
+<script id="services.vpc.regions.partial" type="text/x-handlebars-template">
+  <div id="resource-name" class="list-group-item active">
+    <h4 class="list-group-item-heading">{{name}}</h4>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Information</h4>
+    <div class="list-group-item-text item-margin">Status: <span id="vpc.regions.{{@key}}.status"><samp>{{status}}</samp></span></div>
+    <div class="list-group-item-text item-margin">VPCs: <span id="vpc.regions.{{@key}}.vpcs_count"><samp>{{vpcs_count}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Subnets: <span id="vpc.regions.{{@key}}.subnets_count"><samp>{{subnets_count}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Security groups: <span id="vpc.regions.{{@key}}.security_groups_count"><samp>{{security_groups_count}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Network ACLs: <span id="vpc.regions.{{@key}}.network_acls_count"><samp>{{network_acls_count}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Virtual server instances: <span id="vpc.regions.{{@key}}.instances_count"><samp>{{instances_count}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Floating IPs: <span id="vpc.regions.{{@key}}.floating_ips_count"><samp>{{floating_ips_count}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Public gateways: <span id="vpc.regions.{{@key}}.public_gateways_count"><samp>{{public_gateways_count}}</samp></span></div>
+  </div>
+  <div class="list-group-item">
+    <div class="list-group-item-text item-margin">Status <samp>scanned</samp>: everything was read. <samp>incomplete</samp>: some of the data could not be read, see the data that could not be read. <samp>failed</samp>: nothing could be read.</div>
+  </div>
+</script>
+
+<script>
+  Handlebars.registerPartial("services.vpc.regions", $("#services\\.vpc\\.regions\\.partial").html());
+</script>
+
+<!-- Single VPC region template -->
+<script id="single_vpc_region-template" type="text/x-handlebars-template">
+  {{> modal-template template='services.vpc.regions'}}
+</script>
+<script>
+  var single_vpc_region_template = Handlebars.compile($("#single_vpc_region-template").html());
+</script>

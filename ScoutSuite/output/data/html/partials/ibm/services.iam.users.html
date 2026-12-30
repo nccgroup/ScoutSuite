@@ -1,0 +1,53 @@
+
+<!-- IAM user -->
+<script id="services.iam.users.partial" type="text/x-handlebars-template">
+  <div id="resource-name" class="list-group-item active">
+    <h4 class="list-group-item-heading">{{name}}</h4>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Information</h4>
+    <div class="list-group-item-text item-margin">Name: <span id="iam.users.{{@key}}.name">{{name}}</span></div>
+    <div class="list-group-item-text item-margin">IAM ID: <span id="iam.users.{{@key}}.id"><samp>{{id}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Email: <span id="iam.users.{{@key}}.email">{{email}}</span></div>
+    <div class="list-group-item-text item-margin">State: <span id="iam.users.{{@key}}.state"><samp>{{state}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Realm: <span id="iam.users.{{@key}}.realm"><samp>{{realm}}</samp></span></div>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Multi-factor authentication</h4>
+    {{#if mfa.available}}
+    <div class="list-group-item-text item-margin">MFA type: <span id="iam.users.{{@key}}.mfa"><samp>{{mfa.type}}</samp></span></div>
+    <div class="list-group-item-text item-margin">MFA required: <samp>{{mfa.enforced}}</samp></div>
+    <div class="list-group-item-text item-margin">Required methods: <samp>{{#each mfa.required_methods}}{{this}} {{/each}}</samp></div>
+    {{#if mfa.effective_trait}}
+    <div class="list-group-item-text item-margin">Required MFA trait: <samp>{{mfa.effective_trait}}</samp></div>
+    <div class="list-group-item-text item-margin">Set for this user: <samp>{{mfa.user_specific_trait}}</samp></div>
+    {{/if}}
+    <div class="list-group-item-text item-margin">Security questions required (not a MFA): <samp>{{mfa.security_questions_required}}</samp></div>
+    <div class="list-group-item-text item-margin">User complies: <samp>{{mfa.complies}}</samp></div>
+    {{else}}
+    <div class="list-group-item-text item-margin"><span id="iam.users.{{@key}}.mfa">The MFA status of this user was not read: the user is not checked by the MFA rules</span></div>
+    {{/if}}
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Access groups
+      {{> count_badge count=groups.length}}
+    </h4>
+    <ul>
+      {{#each groups}}
+      <li class="list-group-item-text"><a href="javascript:showObject('services.iam.access_groups.{{this.id}}')">{{this.name}}</a></li>
+      {{/each}}
+    </ul>
+  </div>
+</script>
+
+<script>
+  Handlebars.registerPartial("services.iam.users", $("#services\\.iam\\.users\\.partial").html());
+</script>
+
+<!-- Single IAM user template -->
+<script id="single_iam_user-template" type="text/x-handlebars-template">
+  {{> modal-template template='services.iam.users'}}
+</script>
+<script>
+  var single_iam_user_template = Handlebars.compile($("#single_iam_user-template").html());
+</script>

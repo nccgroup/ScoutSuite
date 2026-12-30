@@ -1,0 +1,43 @@
+
+<!-- IAM access group -->
+<script id="services.iam.access_groups.partial" type="text/x-handlebars-template">
+  <div id="resource-name" class="list-group-item active">
+    <h4 class="list-group-item-heading">{{name}}</h4>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Information</h4>
+    <div class="list-group-item-text item-margin">Name: <span id="iam.access_groups.{{@key}}.name">{{name}}</span></div>
+    <div class="list-group-item-text item-margin">ID: <span id="iam.access_groups.{{@key}}.id"><samp>{{id}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Description: <span id="iam.access_groups.{{@key}}.description">{{description}}</span></div>
+    <div class="list-group-item-text item-margin">Public Access group: <span id="iam.access_groups.{{@key}}.is_public"><samp>{{is_public}}</samp></span></div>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Members
+      {{> count_badge count=members.length}}
+    </h4>
+    <ul>
+      {{#each members}}
+      <li class="list-group-item-text">
+        {{#ifEqual this.type 'user'}}
+        <a href="javascript:showObject('services.iam.users.{{this.iam_id}}')">{{#if this.name}}{{this.name}}{{else}}{{this.iam_id}}{{/if}}</a>
+        {{else}}
+        {{#if this.name}}{{this.name}}{{else}}{{this.iam_id}}{{/if}}
+        {{/ifEqual}}
+        (<samp>{{this.type}}</samp>)
+      </li>
+      {{/each}}
+    </ul>
+  </div>
+</script>
+
+<script>
+  Handlebars.registerPartial("services.iam.access_groups", $("#services\\.iam\\.access_groups\\.partial").html());
+</script>
+
+<!-- Single IAM access group template -->
+<script id="single_iam_access_group-template" type="text/x-handlebars-template">
+  {{> modal-template template='services.iam.access_groups'}}
+</script>
+<script>
+  var single_iam_access_group_template = Handlebars.compile($("#single_iam_access_group-template").html());
+</script>

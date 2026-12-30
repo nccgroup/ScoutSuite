@@ -1,0 +1,176 @@
+{
+    "about": "Default ruleset for IBM Cloud.",
+    "rules": {
+        "iam-account-mfa-not-enforced.json": [
+            {
+                "enabled": true,
+                "level": "danger"
+            }
+        ],
+        "iam-user-mfa-not-enforced.json": [
+            {
+                "enabled": true,
+                "level": "danger"
+            }
+        ],
+        "iam-user-mfa-not-compliant.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "iam-api-key-not-rotated.json": [
+            {
+                "args": [
+                    "90"
+                ],
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "iam-api-key-creation-not-restricted.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "iam-policy-attached-to-user.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "iam-policy-account-wide-administrator.json": [
+            {
+                "enabled": true,
+                "level": "danger"
+            }
+        ],
+        "iam-policy-account-wide-administrator-access-group.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "iam-public-access-enabled.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "iam-public-access-group-has-policy.json": [
+            {
+                "enabled": true,
+                "level": "danger"
+            }
+        ],
+        "iam-incomplete-data.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "vpc-security-group-open-all-to-internet.json": [
+            {
+                "enabled": true,
+                "level": "danger"
+            }
+        ],
+        "vpc-security-group-open-sensitive-ports-to-internet.json": [
+            {
+                "enabled": true,
+                "level": "danger"
+            }
+        ],
+        "vpc-network-acl-open-all-to-internet.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "vpc-network-acl-open-sensitive-ports-to-internet.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "vpc-default-security-group-allows-internet-inbound.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "vpc-default-network-acl-allows-internet-inbound.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "vpc-instance-has-floating-ip.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "vpc-security-group-unused.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "vpc-incomplete-data.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "vpc-floating-ip-without-instance.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "cos-bucket-public-access.json": [
+            {
+                "enabled": true,
+                "level": "danger"
+            }
+        ],
+        "cos-bucket-public-access-restricted-by-firewall.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "cos-bucket-public-access-not-evaluated.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "cos-bucket-public-acls-not-ignored.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "cos-bucket-no-customer-managed-key.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "cos-bucket-no-data-event-tracking.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "cos-incomplete-data.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ]
+    }
+}

@@ -1,0 +1,25 @@
+{
+    "description": "Default Network ACL Allows Inbound Traffic From the Internet",
+    "rationale": "The default network ACL of a VPC is used by the subnets that are created without an ACL. By default it allows the inbound ICMP, TCP and UDP traffic from any source, and a change to it applies to all those subnets. Network ACL rules are stateless and are evaluated in order, the first rule that matches decides; an allow rule that is preceded by a deny rule that matches the same traffic is not reported. This finding overlaps with the findings for the network ACLs that allow all the ports, or the sensitive ports, from the Internet: the default network ACL can be reported by both.",
+    "remediation": "Replace the rules of the default network ACL with rules that allow only what is needed, or use an ACL that is created for the subnets that need it.",
+    "references": [
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-using-acls",
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-security-in-your-vpc"
+    ],
+    "dashboard_name": "Network ACLs",
+    "path": "vpc.network_acls.id",
+    "conditions": [
+        "and",
+        [
+            "vpc.network_acls.id.is_default",
+            "true",
+            ""
+        ],
+        [
+            "vpc.network_acls.id.internet_exposure.inbound_from_internet",
+            "true",
+            ""
+        ]
+    ],
+    "id_suffix": "internet_exposure.inbound_from_internet"
+}

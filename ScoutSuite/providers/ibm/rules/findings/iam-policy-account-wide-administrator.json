@@ -1,0 +1,31 @@
+{
+    "description": "Administrator Policy on All the Resources or on All the IAM Services, for an Identity Other Than an Access Group",
+    "rationale": "The Administrator role on all the resources, on all the services, or on all the IAM account management services (IAM Identity, IAM Access Management, IAM Access Groups and User Management) gives control of the access of the account: it allows to grant access to others, including the Administrator role, and to revoke it. A user, a service ID, a trusted profile, or an identity that is not known, should not have it directly: it cannot be reviewed with the other policies of an access group.",
+    "remediation": "Replace the policy with policies that give the roles that are needed on the services or the resources that are needed, and keep the identities with Administrator access on all the resources, or on all the IAM account management services, to the minimum",
+    "references": [
+        "https://cloud.ibm.com/docs/iam?topic=iam-least-privilege",
+        "https://cloud.ibm.com/docs/iam?topic=iam-account-services",
+        "https://cloud.ibm.com/docs/iam?topic=iam-iamfaq"
+    ],
+    "dashboard_name": "Policies",
+    "path": "iam.policies.id",
+    "conditions": [
+        "and",
+        [
+            "iam.policies.id.type",
+            "equal",
+            "access"
+        ],
+        [
+            "iam.policies.id.subject_type",
+            "notEqual",
+            "access_group"
+        ],
+        [
+            "iam.policies.id.account_wide_administrator",
+            "true",
+            ""
+        ]
+    ],
+    "id_suffix": "roles"
+}

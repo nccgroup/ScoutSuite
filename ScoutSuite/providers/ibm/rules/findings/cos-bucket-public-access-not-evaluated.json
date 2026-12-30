@@ -1,0 +1,20 @@
+{
+    "description": "Bucket Whose Public Access Could Not Be Evaluated",
+    "rationale": "Scout could not tell if the Public Access group makes this bucket public: the policies of the group could not be read, or the identity that runs Scout may not see all of them (the API leaves out, without an error, what the caller cannot view), or a policy that may apply to the bucket has conditions, tags, an attribute or a role that Scout does not know. The details list these policies. The bucket may or may not be public: it is not reported as safe.",
+    "remediation": "Give the identity that runs Scout the Viewer role on Object Storage and on IAM Access Groups (see the data that could not be read), and check the listed policies by hand.",
+    "references": [
+        "https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-iam-public-access",
+        "https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-iam"
+    ],
+    "dashboard_name": "Buckets",
+    "path": "cos.buckets.id",
+    "conditions": [
+        "and",
+        [
+            "cos.buckets.id.public_access_iam",
+            "equal",
+            "unknown"
+        ]
+    ],
+    "id_suffix": "public_access_iam"
+}

@@ -1,0 +1,41 @@
+{
+    "description": "API Key Not Rotated for _ARG_0_ Days",
+    "rationale": "In case of API key compromise, the lack of rotation increases the period during which an attacker has access to the resources of the owner of the key. The keys that are expired or disabled cannot be used, they are not checked.",
+    "remediation": "Create a new API key, replace the old one where it is used, and delete the old one",
+    "references": [
+        "https://cloud.ibm.com/docs/iam?topic=iam-manapikey",
+        "https://cloud.ibm.com/docs/iam?topic=iam-userapikey"
+    ],
+    "dashboard_name": "API keys",
+    "path": "iam.api_keys.id",
+    "conditions": [
+        "and",
+        [
+            "iam.api_keys.id.created_at",
+            "notNull",
+            ""
+        ],
+        [
+            "iam.api_keys.id.disabled",
+            "notEqual",
+            "True"
+        ],
+        [
+            "iam.api_keys.id.expired",
+            "false",
+            ""
+        ],
+        [
+            "iam.api_keys.id.created_at",
+            "olderThan",
+            [
+                "_ARG_0_",
+                "days"
+            ]
+        ]
+    ],
+    "id_suffix": "created_at",
+    "arg_names": [
+        "Rotation period (days)"
+    ]
+}

@@ -5,7 +5,8 @@ _strategies = {
     'aliyun': 'AliyunAuthenticationStrategy',
     'oci': 'OracleAuthenticationStrategy',
     'kubernetes': 'KubernetesAuthenticationStrategy',
-    'do': 'DigitalOceanAuthenticationStrategy'
+    'do': 'DigitalOceanAuthenticationStrategy',
+    'ibm': 'IBMAuthenticationStrategy'
 }
 
 

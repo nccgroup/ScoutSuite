@@ -7,7 +7,8 @@ formatted_provider_name = {
     'azure': 'Azure',
     'gcp': 'GCP',
     'oci': 'OCI',
-    'kubernetes': 'Kubernetes'
+    'kubernetes': 'Kubernetes',
+    'ibm': 'IBM Cloud'
 }
 
 formatted_service_name = {

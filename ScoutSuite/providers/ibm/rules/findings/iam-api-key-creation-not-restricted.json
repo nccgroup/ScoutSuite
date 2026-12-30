@@ -1,0 +1,23 @@
+{
+    "description": "Creation of User API Keys Is Not Restricted",
+    "rationale": "By default, every user can create API keys that have the access of the user, and that are easy to leak, outside of the control of the account. Restricting their creation limits them to the users that are given the access explicitly. This does not apply to the API keys of service IDs.",
+    "remediation": "Restrict the creation of API keys in Manage > Access (IAM) > Settings > Restrict API key creation, and give the access to create them to the users that need it. Skip this if the users must create API keys to work.",
+    "references": [
+        "https://cloud.ibm.com/docs/account?topic=account-allow-api-create"
+    ],
+    "dashboard_name": "Account settings",
+    "path": "iam.account_settings.restrict_create_platform_apikey",
+    "conditions": [
+        "and",
+        [
+            "this",
+            "notNull",
+            ""
+        ],
+        [
+            "this",
+            "notEqual",
+            "RESTRICTED"
+        ]
+    ]
+}

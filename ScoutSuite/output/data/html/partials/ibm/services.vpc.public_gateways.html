@@ -1,0 +1,33 @@
+<!-- VPC public gateway -->
+<script id="services.vpc.public_gateways.partial" type="text/x-handlebars-template">
+  <div id="resource-name" class="list-group-item active">
+    <h4 class="list-group-item-heading">{{name}}</h4>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Information</h4>
+    <div class="list-group-item-text item-margin">Name: <span id="vpc.public_gateways.{{@key}}.name">{{name}}</span></div>
+    <div class="list-group-item-text item-margin">ID: <span id="vpc.public_gateways.{{@key}}.id"><samp>{{id}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Region: <span id="vpc.public_gateways.{{@key}}.region"><samp>{{region}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Zone: <span id="vpc.public_gateways.{{@key}}.zone"><samp>{{zone}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Status: <span id="vpc.public_gateways.{{@key}}.status"><samp>{{status}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Address: <span id="vpc.public_gateways.{{@key}}.floating_ip_address"><samp>{{floating_ip_address}}</samp></span></div>
+    {{#if vpc_id}}
+    <div class="list-group-item-text item-margin">VPC: <a href="javascript:showObject('services.vpc.vpcs.{{vpc_id}}')">{{vpc_name}}</a></div>
+    {{/if}}
+  </div>
+  <div class="list-group-item">
+    <div class="list-group-item-text item-margin">A public gateway gives the subnets that it is attached to access to the Internet, outbound only: it does not make anything reachable from the Internet.</div>
+  </div>
+</script>
+
+<script>
+  Handlebars.registerPartial("services.vpc.public_gateways", $("#services\\.vpc\\.public_gateways\\.partial").html());
+</script>
+
+<!-- Single VPC public gateway template -->
+<script id="single_vpc_public_gateway-template" type="text/x-handlebars-template">
+  {{> modal-template template='services.vpc.public_gateways'}}
+</script>
+<script>
+  var single_vpc_public_gateway_template = Handlebars.compile($("#single_vpc_public_gateway-template").html());
+</script>

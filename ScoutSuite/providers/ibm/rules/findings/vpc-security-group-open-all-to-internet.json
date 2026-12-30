@@ -1,0 +1,20 @@
+{
+    "description": "Security Group Allows All the Ports, From the Internet",
+    "rationale": "An inbound rule that allows all the protocols, or all the ports of TCP or UDP, or all the ICMP types, from the Internet (0.0.0.0/0) exposes every resource that uses the security group, as soon as it has a public address (for example a floating IP). Rules whose remote is another security group, or an address or a CIDR block that is not the Internet, are not reported.",
+    "remediation": "Replace the rule with rules that allow only the ports and the sources that are needed. Security group rules are stateful: the replies are allowed without a rule.",
+    "references": [
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-using-security-groups",
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-security-in-your-vpc"
+    ],
+    "dashboard_name": "Security groups",
+    "path": "vpc.security_groups.id",
+    "conditions": [
+        "and",
+        [
+            "vpc.security_groups.id.internet_exposure.all",
+            "true",
+            ""
+        ]
+    ],
+    "id_suffix": "internet_exposure.all"
+}

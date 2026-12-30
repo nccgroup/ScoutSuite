@@ -1,0 +1,33 @@
+<!-- VPC -->
+<script id="services.vpc.vpcs.partial" type="text/x-handlebars-template">
+  <div id="resource-name" class="list-group-item active">
+    <h4 class="list-group-item-heading">{{name}}</h4>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Information</h4>
+    <div class="list-group-item-text item-margin">Name: <span id="vpc.vpcs.{{@key}}.name">{{name}}</span></div>
+    <div class="list-group-item-text item-margin">ID: <span id="vpc.vpcs.{{@key}}.id"><samp>{{id}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Region: <span id="vpc.vpcs.{{@key}}.region"><samp>{{region}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Status: <span id="vpc.vpcs.{{@key}}.status"><samp>{{status}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Classic access: <span id="vpc.vpcs.{{@key}}.classic_access"><samp>{{classic_access}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Created: <span id="vpc.vpcs.{{@key}}.created_at">{{format_date created_at}}</span></div>
+    {{#if default_security_group_id}}
+    <div class="list-group-item-text item-margin">Default security group: <a href="javascript:showObject('services.vpc.security_groups.{{default_security_group_id}}')">{{default_security_group_id}}</a></div>
+    {{/if}}
+    {{#if default_network_acl_id}}
+    <div class="list-group-item-text item-margin">Default network ACL: <a href="javascript:showObject('services.vpc.network_acls.{{default_network_acl_id}}')">{{default_network_acl_id}}</a></div>
+    {{/if}}
+  </div>
+</script>
+
+<script>
+  Handlebars.registerPartial("services.vpc.vpcs", $("#services\\.vpc\\.vpcs\\.partial").html());
+</script>
+
+<!-- Single VPC template -->
+<script id="single_vpc_vpc-template" type="text/x-handlebars-template">
+  {{> modal-template template='services.vpc.vpcs'}}
+</script>
+<script>
+  var single_vpc_vpc_template = Handlebars.compile($("#single_vpc_vpc-template").html());
+</script>

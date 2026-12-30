@@ -1,0 +1,20 @@
+{
+    "description": "Floating IP Attached to Something That Is Not a Known Instance",
+    "rationale": "A floating IP makes what it is attached to reachable from the Internet. This floating IP is attached to a network interface, or to a virtual network interface, and none of the virtual server instances that Scout read has it. The owner can be a bare metal server, a virtual network interface that is not on an instance, or an instance that the identity that runs Scout cannot view (the VPC lists leave out what the caller cannot view, without an error). Scout does not check what this owner exposes, so the other findings do not evaluate it. If the instances of the region could not be read, the owner is unknown: it may be an instance. A floating IP of a public gateway, which only gives outbound access, and one that is not attached, are not reported.",
+    "remediation": "Check what the floating IP is attached to, and whether it needs to be reachable from the Internet. Remove the floating IP if it does not, and check the security groups of the resource if it does. If the owner may be an instance, give the identity that runs Scout Viewer on all of VPC Infrastructure Services (see the access errors) and run Scout again.",
+    "references": [
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-fip-about",
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-about-public-gateways"
+    ],
+    "dashboard_name": "Floating IPs",
+    "path": "vpc.floating_ips.id",
+    "conditions": [
+        "and",
+        [
+            "vpc.floating_ips.id.unlinked",
+            "true",
+            ""
+        ]
+    ],
+    "id_suffix": "unlinked"
+}

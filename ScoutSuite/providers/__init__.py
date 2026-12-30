@@ -4,7 +4,8 @@ providers_dict = {'aws': 'AWSProvider',
                   'aliyun': 'AliyunProvider',
                   'oci': 'OracleProvider',
                   'kubernetes': 'KubernetesProvider',
-                  'do': 'DigitalOceanProvider'}
+                  'do': 'DigitalOceanProvider',
+                  'ibm': 'IBMProvider'}
 
 
 def get_provider_object(provider):

@@ -1,0 +1,60 @@
+<!-- VPC security group -->
+<script id="services.vpc.security_groups.partial" type="text/x-handlebars-template">
+  <div id="resource-name" class="list-group-item active">
+    <h4 class="list-group-item-heading">{{name}}</h4>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Information</h4>
+    <div class="list-group-item-text item-margin">Name: <span id="vpc.security_groups.{{@key}}.name">{{name}}</span></div>
+    <div class="list-group-item-text item-margin">ID: <span id="vpc.security_groups.{{@key}}.id"><samp>{{id}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Region: <span id="vpc.security_groups.{{@key}}.region"><samp>{{region}}</samp></span></div>
+    {{#if vpc_id}}
+    <div class="list-group-item-text item-margin">VPC: <a href="javascript:showObject('services.vpc.vpcs.{{vpc_id}}')">{{vpc_name}}</a></div>
+    {{/if}}
+    <div class="list-group-item-text item-margin">Default security group of the VPC: <span id="vpc.security_groups.{{@key}}.is_default"><samp>{{is_default}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Unused (no target, not the default): <span id="vpc.security_groups.{{@key}}.unused"><samp>{{unused}}</samp></span></div>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Traffic from the Internet (0.0.0.0/0) that the rules allow</h4>
+    {{#if internet_exposure.evaluated}}
+    <div class="list-group-item-text item-margin">Any inbound rule from the Internet: <span id="vpc.security_groups.{{@key}}.internet_exposure.inbound_from_internet"><samp>{{internet_exposure.inbound_from_internet}}</samp></span></div>
+    <div class="list-group-item-text item-margin">All the ports, or all the protocols: <span id="vpc.security_groups.{{@key}}.internet_exposure.all"><samp>{{internet_exposure.all}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Sensitive ports: <span id="vpc.security_groups.{{@key}}.internet_exposure.sensitive_ports"><samp>{{#each internet_exposure.sensitive_ports}}{{this}} {{else}}none{{/each}}</samp></span></div>
+    {{else}}
+    <div class="list-group-item-text item-margin">Not evaluated: the rules could not be understood, or their order is not known.</div>
+    {{/if}}
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Targets {{> count_badge count=targets_count}}</h4>
+    <ul>
+      {{#each targets}}
+      <li class="list-group-item-text">{{this.name}} (<samp>{{this.type}}</samp>)</li>
+      {{/each}}
+    </ul>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Rules {{> count_badge count=rules_count}}</h4>
+    <ul>
+      {{#each rules}}
+      <li class="list-group-item-text">
+        <span id="vpc.security_groups.{{@../key}}.rules.{{@key}}"><samp>{{this.direction}} {{this.protocol}} {{this.ports}}</samp>
+        {{#ifEqual this.direction 'inbound'}}from{{else}}to{{/ifEqual}}
+        <samp>{{this.remote}}</samp> ({{this.remote_type}}){{#if this.open_to_internet}}{{#ifEqual this.direction 'inbound'}} <strong>open to the Internet</strong>{{/ifEqual}}{{/if}}</span>
+      </li>
+      {{/each}}
+    </ul>
+    <div class="list-group-item-text item-margin">The rules of a security group are all evaluated, and they are stateful: the answers are allowed. Without a rule, no traffic is allowed.</div>
+  </div>
+</script>
+
+<script>
+  Handlebars.registerPartial("services.vpc.security_groups", $("#services\\.vpc\\.security_groups\\.partial").html());
+</script>
+
+<!-- Single VPC security group template -->
+<script id="single_vpc_security_group-template" type="text/x-handlebars-template">
+  {{> modal-template template='services.vpc.security_groups'}}
+</script>
+<script>
+  var single_vpc_security_group_template = Handlebars.compile($("#single_vpc_security_group-template").html());
+</script>

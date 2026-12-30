@@ -1,0 +1,20 @@
+{
+    "description": "Network ACL Allows Administration or Database Ports, From the Internet",
+    "rationale": "An allow rule that matches a port that is used to administer a server or by a database (for example SSH 22, RDP 3389, SMB 445, or the ports of the common databases), with the Internet (0.0.0.0/0) as the source, takes effect for all the subnets of the ACL. Network ACL rules are stateless and are evaluated in order, the first rule that matches decides; an allow rule that is preceded by a deny rule that matches the same traffic is not reported. A network ACL that allows all the ports is reported by another finding and not by this one.",
+    "remediation": "Remove the rule, or limit its source to the addresses that need the access, or add deny rules before it.",
+    "references": [
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-using-acls",
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-security-in-your-vpc"
+    ],
+    "dashboard_name": "Network ACLs",
+    "path": "vpc.network_acls.id",
+    "conditions": [
+        "and",
+        [
+            "vpc.network_acls.id.internet_exposure.sensitive",
+            "true",
+            ""
+        ]
+    ],
+    "id_suffix": "internet_exposure.sensitive_ports"
+}

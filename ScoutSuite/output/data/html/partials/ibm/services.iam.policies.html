@@ -1,0 +1,71 @@
+
+<!-- IAM policy -->
+<script id="services.iam.policies.partial" type="text/x-handlebars-template">
+  <div id="resource-name" class="list-group-item active">
+    <h4 class="list-group-item-heading">{{name}}</h4>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Information</h4>
+    <div class="list-group-item-text item-margin">Name: <span id="iam.policies.{{@key}}.name">{{name}}</span></div>
+    <div class="list-group-item-text item-margin">ID: <span id="iam.policies.{{@key}}.id"><samp>{{id}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Type: <span id="iam.policies.{{@key}}.type"><samp>{{type}}</samp></span></div>
+    <div class="list-group-item-text item-margin">State: <span id="iam.policies.{{@key}}.state"><samp>{{state}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Description: <span id="iam.policies.{{@key}}.description">{{description}}</span></div>
+    <div class="list-group-item-text item-margin">Created: <span id="iam.policies.{{@key}}.created_at">{{format_date created_at}}</span></div>
+    <div class="list-group-item-text item-margin">Last modified: <span id="iam.policies.{{@key}}.last_modified_at">{{format_date last_modified_at}}</span></div>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Assigned to</h4>
+    <div class="list-group-item-text item-margin">
+      <span id="iam.policies.{{@key}}.subject">
+        <samp>{{subject_type}}</samp>:
+        {{#ifEqual subject_type 'user'}}
+        <a href="javascript:showObject('services.iam.users.{{subject_id}}')">{{subject_name}}</a>
+        {{else}}
+        {{#ifEqual subject_type 'access_group'}}
+        <a href="javascript:showObject('services.iam.access_groups.{{subject_id}}')">{{subject_name}}</a>
+        {{else}}
+        {{subject_name}}
+        {{/ifEqual}}
+        {{/ifEqual}}
+      </span>
+    </div>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading" id="iam.policies.{{@key}}.roles">Roles</h4>
+    <ul>
+      {{#each roles}}
+      <li class="list-group-item-text"><samp>{{this}}</samp></li>
+      {{/each}}
+    </ul>
+  </div>
+  <div class="list-group-item">
+    <h4 class="list-group-item-heading">Resources</h4>
+    <div class="list-group-item-text item-margin">All resources of the account: <span id="iam.policies.{{@key}}.all_resources"><samp>{{all_resources}}</samp></span></div>
+    <div class="list-group-item-text item-margin">All IAM account management services: <span id="iam.policies.{{@key}}.all_iam_services"><samp>{{all_iam_services}}</samp></span></div>
+    <div class="list-group-item-text item-margin">Conditional: <span id="iam.policies.{{@key}}.conditional"><samp>{{conditional}}</samp></span></div>
+    <ul>
+      {{#each resource_attributes}}
+      <li class="list-group-item-text"><samp>{{this.key}} {{this.operator}} {{this.value}}</samp></li>
+      {{/each}}
+    </ul>
+    <h4 class="list-group-item-heading">Tags</h4>
+    <ul>
+      {{#each resource_tags}}
+      <li class="list-group-item-text"><samp>{{this.key}} {{this.operator}} {{this.value}}</samp></li>
+      {{/each}}
+    </ul>
+  </div>
+</script>
+
+<script>
+  Handlebars.registerPartial("services.iam.policies", $("#services\\.iam\\.policies\\.partial").html());
+</script>
+
+<!-- Single IAM policy template -->
+<script id="single_iam_policy-template" type="text/x-handlebars-template">
+  {{> modal-template template='services.iam.policies'}}
+</script>
+<script>
+  var single_iam_policy_template = Handlebars.compile($("#single_iam_policy-template").html());
+</script>

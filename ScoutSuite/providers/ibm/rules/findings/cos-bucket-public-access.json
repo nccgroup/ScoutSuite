@@ -1,0 +1,20 @@
+{
+    "description": "Bucket Accessible or Writable by Anybody Through the Public Access Group",
+    "rationale": "A policy of the Public Access group gives access to the objects of this bucket to anybody, with or without an IBM Cloud account, as long as public access is enabled in the account. The roles that read the objects (Administrator, Content Reader, Object Reader, Reader, Writer or Manager) let anybody read them. The Object Writer role can upload but not read, so with it anybody can write to the bucket and nobody can read from it: the bucket is also reported here, and the details say that anybody can write. The scope of a policy can be the bucket, its instance, its resource group, all of Object Storage, or the whole account: the policies that apply are in the details. If the bucket has a firewall that allows only some addresses or networks, the bucket is not reachable by anybody and is reported by another finding. A firewall whose allowed addresses cover all of IPv4 or IPv6 (for example 0.0.0.0/0) restricts nothing, so the bucket is reported here. If the firewall could not be read, the bucket is reported here. Only the policies of the Public Access group are checked here: an object that is public by its access control list does not depend on the policies, and may exist if the bucket does not ignore public ACLs, which another finding reports. Scout does not list the objects, and does not read the ACLs of the buckets. Context-based restrictions, which Scout does not read, may also deny the requests.",
+    "remediation": "Remove the policy from the Public Access group, or limit it to the buckets that must be public. Disable public access in the account settings if no bucket needs it: IBM then deletes all the policies of the group.",
+    "references": [
+        "https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-iam-public-access",
+        "https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-iam"
+    ],
+    "dashboard_name": "Buckets",
+    "path": "cos.buckets.id",
+    "conditions": [
+        "and",
+        [
+            "cos.buckets.id.is_public",
+            "true",
+            ""
+        ]
+    ],
+    "id_suffix": "is_public"
+}
