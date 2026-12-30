@@ -1,0 +1,20 @@
+{
+    "description": "Security Group Allows Administration or Database Ports, From the Internet",
+    "rationale": "An inbound rule that allows from the Internet (0.0.0.0/0) a port that is used to administer a server or by a database (for example SSH 22, RDP 3389, SMB 445, or the ports of the common databases) exposes the services that listen on it to attacks that use scans for them. A security group that allows all the ports is reported by another finding and not by this one.",
+    "remediation": "Remove the rule, or limit its remote to the addresses that need the access (a CIDR block, or another security group), or use a VPN or a bastion host.",
+    "references": [
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-using-security-groups",
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-security-in-your-vpc"
+    ],
+    "dashboard_name": "Security groups",
+    "path": "vpc.security_groups.id",
+    "conditions": [
+        "and",
+        [
+            "vpc.security_groups.id.internet_exposure.sensitive",
+            "true",
+            ""
+        ]
+    ],
+    "id_suffix": "internet_exposure.sensitive_ports"
+}

@@ -69,6 +69,66 @@
                 "enabled": true,
                 "level": "warning"
             }
+        ],
+        "vpc-security-group-open-all-to-internet.json": [
+            {
+                "enabled": true,
+                "level": "danger"
+            }
+        ],
+        "vpc-security-group-open-sensitive-ports-to-internet.json": [
+            {
+                "enabled": true,
+                "level": "danger"
+            }
+        ],
+        "vpc-network-acl-open-all-to-internet.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "vpc-network-acl-open-sensitive-ports-to-internet.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "vpc-default-security-group-allows-internet-inbound.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "vpc-default-network-acl-allows-internet-inbound.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "vpc-instance-has-floating-ip.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "vpc-security-group-unused.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "vpc-incomplete-data.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
+        ],
+        "vpc-floating-ip-without-instance.json": [
+            {
+                "enabled": true,
+                "level": "warning"
+            }
         ]
     }
 }

@@ -13,8 +13,8 @@ from ScoutSuite.output.result_encoder import ScoutResultEncoder
 from ScoutSuite.providers.base.services import BaseServicesConfig
 from ScoutSuite.providers.ibm.authentication_strategy import IBMCredentials
 from ScoutSuite.providers.ibm.facade.base import IBMFacade
-from ScoutSuite.providers.ibm.facade.iam import (IAMFacade, IBMPaginationError, PUBLIC_ACCESS_GROUP_ID, PAGE_SIZE,
-                                                 REQUEST_TIMEOUT_SECONDS, get_query_param)
+from ScoutSuite.providers.ibm.facade.common import IBMPaginationError, PAGE_SIZE, REQUEST_TIMEOUT_SECONDS, get_query_param
+from ScoutSuite.providers.ibm.facade.iam import IAMFacade, PUBLIC_ACCESS_GROUP_ID
 from ScoutSuite.providers.ibm.provider import IBMProvider
 from ScoutSuite.providers.ibm.resources.iam.base import IAM
 from ScoutSuite.providers.ibm.services import IBMServicesConfig
@@ -259,7 +259,7 @@ class AsyncIAMTestCase(IAMFixtures, unittest.IsolatedAsyncioTestCase):
 
     def setUp(self):
         super().setUp()
-        patcher = mock.patch('ScoutSuite.providers.ibm.facade.iam.run_concurrently', run_directly)
+        patcher = mock.patch('ScoutSuite.providers.ibm.facade.common.run_concurrently', run_directly)
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -270,7 +270,7 @@ class AsyncIAMTestCase(IAMFixtures, unittest.IsolatedAsyncioTestCase):
         clients = build_clients(overrides)
         self.clients = clients
         provider = IBMProvider(credentials=IBMCredentials(FakeAuthenticator(SECRET), account_id=account_id,
-                                                          iam_id=IDENTITY))
+                                                          iam_id=IDENTITY), skipped_services=['vpc'])
         with mock.patch.object(IAMFacade, '_client', lambda facade, name: clients[name]):
             await provider.fetch()
         return provider
@@ -1241,7 +1241,7 @@ class TestIAMSecrets(IAMFixtures, unittest.TestCase):
     def test_the_services_do_not_have_the_facade(self):
         services = IBMServicesConfig(self.credentials)
         self.assertFalse(hasattr(services, 'facade'))
-        self.assertEqual(set(vars(services)), {'credentials', 'iam'})
+        self.assertEqual(set(vars(services)), {'credentials', 'iam', 'vpc'})
         self.assertIsInstance(services.iam, IAM)
 
     def test_the_facade_would_leak_if_it_were_an_attribute(self):
@@ -1273,7 +1273,7 @@ class TestIAMReport(IAMFixtures, unittest.TestCase):
         with mock.patch('ScoutSuite.__main__.get_authentication_strategy', return_value=strategy):
             with mock.patch.object(IAMFacade, '_client', lambda facade, name: clients[name]):
                 return run(provider='ibm', ibm_api_key=SECRET, report_dir=report_dir, no_browser=True,
-                           force_write=True, quiet=True)
+                           force_write=True, quiet=True, skipped_services=['vpc'])
 
     def read_report(self, report_dir):
         files = [os.path.join(root, name) for root, _, names in os.walk(report_dir) for name in names]

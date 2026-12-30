@@ -1,0 +1,26 @@
+{
+    "description": "Default Security Group Allows Inbound Traffic From the Internet",
+    "rationale": "The default security group of a VPC is applied automatically to every resource that is created without a security group. By default it allows only the traffic from its own members, so a rule that allows inbound traffic from the Internet (0.0.0.0/0) exposes resources that nobody chose to expose. This finding overlaps with the findings for the security groups that allow all the ports, or the sensitive ports, from the Internet: the default security group can be reported by both.",
+    "remediation": "Remove the rules that allow the Internet from the default security group, and create a security group for each role, with the rules that it needs.",
+    "references": [
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-updating-the-default-security-group",
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-using-security-groups",
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-security-in-your-vpc"
+    ],
+    "dashboard_name": "Security groups",
+    "path": "vpc.security_groups.id",
+    "conditions": [
+        "and",
+        [
+            "vpc.security_groups.id.is_default",
+            "true",
+            ""
+        ],
+        [
+            "vpc.security_groups.id.internet_exposure.inbound_from_internet",
+            "true",
+            ""
+        ]
+    ],
+    "id_suffix": "internet_exposure.inbound_from_internet"
+}

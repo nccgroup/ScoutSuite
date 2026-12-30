@@ -37,6 +37,46 @@
           "path": "services.iam.account_settings"
         }
       }
+    },
+    "vpc": {
+      "resources": {
+        "regions": {
+          "cols": 2,
+          "path": "services.vpc.regions"
+        },
+        "vpcs": {
+          "cols": 2,
+          "path": "services.vpc.vpcs"
+        },
+        "subnets": {
+          "cols": 2,
+          "path": "services.vpc.subnets"
+        },
+        "security_groups": {
+          "cols": 2,
+          "path": "services.vpc.security_groups"
+        },
+        "network_acls": {
+          "cols": 2,
+          "path": "services.vpc.network_acls"
+        },
+        "instances": {
+          "cols": 2,
+          "path": "services.vpc.instances"
+        },
+        "floating_ips": {
+          "cols": 2,
+          "path": "services.vpc.floating_ips"
+        },
+        "public_gateways": {
+          "cols": 2,
+          "path": "services.vpc.public_gateways"
+        },
+        "access_errors": {
+          "cols": 2,
+          "path": "services.vpc.access_errors"
+        }
+      }
     }
   }
 }

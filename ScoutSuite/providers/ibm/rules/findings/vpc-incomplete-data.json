@@ -1,0 +1,19 @@
+{
+    "description": "VPC Data That Could Not Be Read",
+    "rationale": "Scout could not read some of the VPC data, usually because the identity that runs it lacks the access, or a region failed, or a region is not known, or the API returned something that Scout could not understand, or it is not known if the identity can see all the resources (the reason is \"possibly_incomplete\"). The checks that use data that could not be read were not done. The checks that use data that may be incomplete ran on what was returned, so their results may be incomplete: a check that does not report anything has not passed. The report is incomplete.",
+    "remediation": "Give the identity that runs Scout the access that is listed for the data, and run Scout again. See doc/ibm-cloud.md for the roles that are needed.",
+    "references": [
+        "https://cloud.ibm.com/docs/vpc?topic=vpc-iam-getting-started"
+    ],
+    "dashboard_name": "Incomplete data",
+    "path": "vpc.access_errors.id",
+    "conditions": [
+        "and",
+        [
+            "vpc.access_errors.id.reason",
+            "notNull",
+            ""
+        ]
+    ],
+    "id_suffix": "reason"
+}
