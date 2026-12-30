@@ -9,6 +9,7 @@ import os
 import sys
 import tempfile
 import unittest
+import warnings
 from unittest import mock
 
 from ScoutSuite.core.cli_parser import ScoutSuiteArgumentParser
@@ -274,11 +275,14 @@ class TestIBMAuthenticationStrategyWithSDK(unittest.TestCase):
 
     def test_failure_reports_http_status(self):
         from ibm_cloud_sdk_core import ApiException
-        with sdk_authenticator('IAMAuthenticator', error=ApiException(400, message=f'rejected {SECRET}')):
-            with self.assertRaises(AuthenticationException) as context:
-                IBMAuthenticationStrategy().authenticate(ibm_api_key=SECRET)
+        # The deprecated attribute "code" of the SDK warns when it is read: the status is read from "status_code"
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', DeprecationWarning)
+            with sdk_authenticator('IAMAuthenticator', error=ApiException(400, message=f'rejected {SECRET}')):
+                with self.assertRaises(AuthenticationException) as context:
+                    IBMAuthenticationStrategy().authenticate(ibm_api_key=SECRET)
         self.assertNotIn(SECRET, str(context.exception))
-        self.assertIn('HTTP 400', str(context.exception))
+        self.assertEqual(str(context.exception), 'IBM Cloud authentication failed (ApiException, HTTP 400)')
 
     def test_debug_output_and_log_file_do_not_contain_the_key(self):
         from ScoutSuite import ERRORS_LIST

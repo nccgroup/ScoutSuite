@@ -81,8 +81,8 @@ class IBMAuthenticationStrategy(AuthenticationStrategy):
             # Only the exception type and the HTTP status (if any) are reported, to avoid leaking sensitive data.
             # "from None" keeps the original exception, which may contain secrets, out of --debug tracebacks.
             details = type(e).__name__
-            if getattr(e, 'code', None):
-                details += f', HTTP {e.code}'
+            if getattr(e, 'status_code', None):
+                details += f', HTTP {e.status_code}'
             print_debug(f'IBM Cloud authentication failure: {details}')
             raise AuthenticationException(f'IBM Cloud authentication failed ({details})') from None
 
