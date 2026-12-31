@@ -83,7 +83,7 @@ class IAMFacade(AWSBaseFacade):
             attached_entities = await AWSFacadeUtils.get_multiple_entities_from_all_pages(
                 'iam', None, self.session, 'list_entities_for_policy', ['PolicyGroups', 'PolicyRoles', 'PolicyUsers'],
                 PolicyArn=policy['Arn'], PolicyUsageFilter='PermissionsPolicy')
-            
+
             for entity_type in attached_entities:
                 resource_type = entity_type.replace('Policy', '').lower()
                 if len(attached_entities[entity_type]):
