@@ -65,7 +65,8 @@ class IAMFacade(AWSBaseFacade):
 
     async def get_policies(self):
         policies = await AWSFacadeUtils.get_all_pages(
-            'iam', None, self.session, 'list_policies', 'Policies', OnlyAttached=True)
+            'iam', None, self.session, 'list_policies', 'Policies', OnlyAttached=True,
+            PolicyUsageFilter='PermissionsPolicy')
         await get_and_set_concurrently([self._get_and_set_policy_details], policies)
         return policies
 
@@ -81,8 +82,8 @@ class IAMFacade(AWSBaseFacade):
             policy['attached_to'] = {}
             attached_entities = await AWSFacadeUtils.get_multiple_entities_from_all_pages(
                 'iam', None, self.session, 'list_entities_for_policy', ['PolicyGroups', 'PolicyRoles', 'PolicyUsers'],
-                PolicyArn=policy['Arn'])
-
+                PolicyArn=policy['Arn'], PolicyUsageFilter='PermissionsPolicy')
+            
             for entity_type in attached_entities:
                 resource_type = entity_type.replace('Policy', '').lower()
                 if len(attached_entities[entity_type]):
