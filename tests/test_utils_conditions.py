@@ -172,6 +172,10 @@ class TestOpinelConditionClass(unittest.TestCase):
         assert pass_condition('192.168.0.1', 'inSubnets', ['192.168.0.0/24']) == True
         assert pass_condition('192.168.1.1', 'inSubnets', ['192.168.0.0/24']) == False
         assert pass_condition('192.168.1.1', 'notInSubnets', ['192.168.0.0/24']) == True
+        # CIDRs from security groups arrive as dicts, e.g. {'CIDR': '0.0.0.0/0'}
+        assert pass_condition({'CIDR': '0.0.0.0/0'}, 'inSubnets', ['0.0.0.0/0']) == True
+        assert pass_condition({'CIDR': '192.168.1.1'}, 'inSubnets', ['192.168.0.0/24']) == False
+        assert pass_condition({'CIDR': '192.168.1.1'}, 'notInSubnets', ['192.168.0.0/24']) == True
 
         src_dir = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'data')
         src_file = os.path.join(src_dir, 'policy1.json')

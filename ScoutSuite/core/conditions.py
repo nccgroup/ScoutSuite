@@ -216,10 +216,15 @@ def pass_condition(b, test, a):
     # CIDR tests
     elif test == 'inSubnets':
         result = False
+        # Security group CIDRs are stored as {'CIDR': '0.0.0.0/0', ...}
+        if type(b) == dict:
+            b = b.get('CIDR')
         grant = netaddr.IPNetwork(b)
         if type(a) != list:
             a = [a]
         for c in a:
+            if type(c) == dict:
+                c = c.get('CIDR')
             known_subnet = netaddr.IPNetwork(c)
             if grant in known_subnet:
                 result = True
